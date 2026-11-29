@@ -1,0 +1,24 @@
+# dependances
+node_modules/
+
+# secrets et configuration locale
+.env
+.env.local
+
+# base de donnees locale
+backend/*.sqlite
+backend/*.db
+
+# build
+frontend/dist/
+dist/
+
+# logs et systeme
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# editeur
+.vscode/
+.idea/
