@@ -16,3 +16,12 @@ export const registerSchema = z.object({
     // bcrypt ne prend en compte que les 72 premiers caractères
     .max(72, 'Le mot de passe doit faire au maximum 72 caractères'),
 });
+
+// Règles pour la connexion
+export const loginSchema = z.object({
+  email: z.email({ error: 'Email invalide' }),
+  password: z
+    .string({ error: 'Le mot de passe est obligatoire' })
+    .min(1, 'Le mot de passe est obligatoire')
+    .max(72, 'Mot de passe trop long'),
+});
