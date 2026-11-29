@@ -61,3 +61,8 @@ export async function login(req, res) {
     user: { id: user.id, username: user.username, email: user.email, role: user.role },
   });
 }
+
+// GET /api/auth/me : renvoie l'utilisateur connecté (rempli par le middleware auth)
+export function me(req, res) {
+  res.json({ user: req.user });
+}
