@@ -19,3 +19,7 @@ export const recipeSchema = z.object({
     .refine((liste) => new Set(liste.map((l) => l.ingredient_id)).size === liste.length, 'Un ingrédient est en double')
     .optional(),
 });
+
+export const visibilitySchema = z.object({
+  is_public: z.boolean({ error: 'is_public doit être true ou false' }),
+});
