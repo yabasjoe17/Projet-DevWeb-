@@ -117,3 +117,13 @@ export function deleteRecipe(req, res) {
   db.prepare('DELETE FROM recipes WHERE id = ?').run(id);
   res.status(204).end();
 }
+
+export function changeVisibility(req, res) {
+  const id = Number(req.params.id);
+  const recette = Number.isInteger(id) ? trouverRecette(id) : undefined;
+  if (!recette || (recette.user_id !== req.user.id && req.user.role !== 'admin')) {
+    return res.status(404).json({ error: 'Recette introuvable' });
+  }
+  db.prepare('UPDATE recipes SET is_public = ? WHERE id = ?').run(req.body.is_public ? 1 : 0, id);
+  res.json({ recipe: recetteComplete(id) });
+}
