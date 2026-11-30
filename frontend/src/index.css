@@ -1,0 +1,58 @@
+/* Style minimal : lisible, sans framework */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f7f7f7;
+  color: #222;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Barre de navigation */
+.navbar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #2f4858;
+}
+.navbar a {
+  color: #fff;
+  text-decoration: none;
+}
+.navbar a.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+.navbar-brand {
+  color: #fff;
+  font-weight: bold;
+  margin-right: auto;
+}
+
+/* Tableau générique */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+.data-table th,
+.data-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+.data-table th {
+  background: #eee;
+}
+.data-table .empty {
+  text-align: center;
+  color: #777;
+}
+.data-table .actions button {
+  margin-right: 0.25rem;
+}
