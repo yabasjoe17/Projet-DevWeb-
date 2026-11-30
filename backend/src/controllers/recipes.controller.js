@@ -33,14 +33,87 @@ export function getRecipes(req, res) {
   res.json({ data: recettes.map((r) => ({ ...r, is_public: r.is_public === 1 })) });
 }
 
+function recetteComplete(id) {
+  const recette = trouverRecette(id);
+  const ingredients = db
+    .prepare('SELECT ri.ingredient_id, i.name, ri.quantity, ri.unit FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = ? ORDER BY i.name')
+    .all(id);
+  return { ...recette, is_public: recette.is_public === 1, ingredients };
+}
+
+function enregistrerIngredients(recetteId, ingredients) {
+  const insert = db.prepare('INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit) VALUES (?, ?, ?, ?)');
+  for (const ligne of ingredients) {
+    insert.run(recetteId, ligne.ingredient_id, ligne.quantity, ligne.unit || null);
+  }
+}
+
+function erreurIngredient(err, res) {
+  if (err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
+    res.status(400).json({ error: "Un des ingrédients n'existe pas" });
+    return true;
+  }
+  return false;
+}
+
 export function getRecipe(req, res) {
   const id = Number(req.params.id);
   const recette = Number.isInteger(id) ? trouverRecette(id) : undefined;
   if (!recette || !peutVoir(recette, req.user)) {
     return res.status(404).json({ error: 'Recette introuvable' });
   }
-  const ingredients = db
-    .prepare('SELECT ri.ingredient_id, i.name, ri.quantity, ri.unit FROM recipe_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = ? ORDER BY i.name')
-    .all(id);
-  res.json({ recipe: { ...recette, is_public: recette.is_public === 1, ingredients } });
+  res.json({ recipe: recetteComplete(id) });
+}
+
+export function createRecipe(req, res) {
+  const { title, description, instructions, prep_time, servings, is_public, ingredients } = req.body;
+  const creer = db.transaction(() => {
+    const resultat = db
+      .prepare('INSERT INTO recipes (user_id, title, description, instructions, prep_time, servings, is_public) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(req.user.id, title, description || null, instructions, prep_time ?? null, servings ?? null, is_public ? 1 : 0);
+    enregistrerIngredients(resultat.lastInsertRowid, ingredients || []);
+    return resultat.lastInsertRowid;
+  });
+  let id;
+  try {
+    id = creer();
+  } catch (err) {
+    if (erreurIngredient(err, res)) return;
+    throw err;
+  }
+  res.status(201).json({ recipe: recetteComplete(id) });
+}
+
+export function updateRecipe(req, res) {
+  const id = Number(req.params.id);
+  const recette = Number.isInteger(id) ? trouverRecette(id) : undefined;
+  if (!recette || recette.user_id !== req.user.id) {
+    return res.status(404).json({ error: 'Recette introuvable' });
+  }
+  const { title, description, instructions, prep_time, servings, is_public, ingredients } = req.body;
+  const modifier = db.transaction(() => {
+    db.prepare('UPDATE recipes SET title = ?, description = ?, instructions = ?, prep_time = ?, servings = ?, is_public = ? WHERE id = ?')
+      .run(title, description || null, instructions, prep_time ?? null, servings ?? null, is_public === undefined ? recette.is_public : is_public ? 1 : 0, id);
+    if (ingredients) {
+      db.prepare('DELETE FROM recipe_ingredients WHERE recipe_id = ?').run(id);
+      enregistrerIngredients(id, ingredients);
+    }
+  });
+  try {
+    modifier();
+  } catch (err) {
+    if (erreurIngredient(err, res)) return;
+    throw err;
+  }
+  res.json({ recipe: recetteComplete(id) });
+}
+
+export function deleteRecipe(req, res) {
+  const id = Number(req.params.id);
+  const recette = Number.isInteger(id) ? trouverRecette(id) : undefined;
+  if (!recette || (recette.user_id !== req.user.id && req.user.role !== 'admin')) {
+    return res.status(404).json({ error: 'Recette introuvable' });
+  }
+  db.prepare('DELETE FROM recipes WHERE id = ?').run(id);
+  res.status(204).end();
 }
