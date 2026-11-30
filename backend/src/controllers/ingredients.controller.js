@@ -57,3 +57,30 @@ export function createIngredient(req, res) {
     .get(resultat.lastInsertRowid);
   res.status(201).json({ ingredient });
 }
+
+
+// DELETE /api/ingredients/:id
+export function deleteIngredient(req, res) {
+  const id = Number(req.params.id);
+  const ingredient = Number.isInteger(id)
+    ? db.prepare('SELECT id, created_by FROM ingredients WHERE id = ?').get(id)
+    : undefined;
+  if (!ingredient) {
+    return res.status(404).json({ error: 'Ingrédient introuvable' });
+  }
+  // Le catalogue est public : on peut répondre 403 (et pas 404) à quelqu'un qui n'est pas le créateur
+  if (ingredient.created_by !== req.user.id && req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Vous ne pouvez supprimer que vos propres ingrédients' });
+  }
+  try {
+    db.prepare('DELETE FROM ingredients WHERE id = ?').run(id);
+  } catch (err) {
+    // ON DELETE RESTRICT : l'ingrédient est encore utilisé dans une recette ou une liste.
+    // On teste le message de SQLite (identique avec node:sqlite et better-sqlite3).
+    if (err.message.includes('FOREIGN KEY constraint failed')) {
+      return res.status(409).json({ error: 'Ingrédient utilisé dans une recette ou une liste de courses' });
+    }
+    throw err;
+  }
+  res.status(204).end();
+}
