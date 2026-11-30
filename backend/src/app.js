@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
+import recipesRoutes from './routes/recipes.routes.js';
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/recipes', recipesRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
