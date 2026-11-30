@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import ingredientsRoutes from './routes/ingredients.routes.js'; // AJOUT
 
 const app = express();
 
@@ -18,6 +19,9 @@ app.use(express.json({ limit: '100kb' }));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+// Routes des ingrédients (toutes protégées par auth)
+app.use('/api/ingredients', ingredientsRoutes); // AJOUT
 
 // Ces deux middlewares doivent rester en dernier, après toutes les routes
 app.use(notFound);
