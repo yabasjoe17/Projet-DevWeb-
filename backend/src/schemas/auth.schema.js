@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Règles pour l'inscription
 export const registerSchema = z.object({
   username: z
     .string({ error: 'Le pseudo est obligatoire' })
@@ -13,11 +12,9 @@ export const registerSchema = z.object({
   password: z
     .string({ error: 'Le mot de passe est obligatoire' })
     .min(8, 'Le mot de passe doit faire au moins 8 caractères')
-    // bcrypt ne prend en compte que les 72 premiers caractères
     .max(72, 'Le mot de passe doit faire au maximum 72 caractères'),
 });
 
-// Règles pour la connexion
 export const loginSchema = z.object({
   email: z.email({ error: 'Email invalide' }),
   password: z
