@@ -9,8 +9,8 @@ import AdminRoute from './components/AdminRoute.jsx';
 function Placeholder({ title }) {
   return (
     <div>
-      <h1>{title}</h1>
-      <p>Page à venir.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="mt-1 text-muted-foreground">Page à venir.</p>
     </div>
   );
 }
@@ -19,7 +19,7 @@ export default function App() {
   return (
     <>
       <Navbar />
-      <main className="container">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <Routes>
           <Route path="/" element={<Navigate to="/recipes" />} />
           <Route path="/login" element={<Login />} />
