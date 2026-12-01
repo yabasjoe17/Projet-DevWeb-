@@ -49,7 +49,7 @@ function enregistrerIngredients(recetteId, ingredients) {
 }
 
 function erreurIngredient(err, res) {
-  if (err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
+  if (err.message.includes('FOREIGN KEY constraint failed')) {
     res.status(400).json({ error: "Un des ingrédients n'existe pas" });
     return true;
   }
