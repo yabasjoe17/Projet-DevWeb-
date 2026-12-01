@@ -56,3 +56,16 @@ body {
 .data-table .actions button {
   margin-right: 0.25rem;
 }
+
+.navbar-user {
+  color: #fff;
+  opacity: 0.8;
+}
+.navbar-logout {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
