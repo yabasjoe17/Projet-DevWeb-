@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
 
 // Page temporaire : chaque membre remplacera la sienne par la vraie page
 function Placeholder({ title }) {
@@ -18,8 +20,8 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<Navigate to="/recipes" />} />
-          <Route path="/login" element={<Placeholder title="Connexion" />} />
-          <Route path="/register" element={<Placeholder title="Inscription" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/recipes" element={<Placeholder title="Recettes" />} />
           <Route path="/recipes/new" element={<Placeholder title="Nouvelle recette" />} />
           <Route path="/recipes/:id" element={<Placeholder title="Détail d'une recette" />} />
