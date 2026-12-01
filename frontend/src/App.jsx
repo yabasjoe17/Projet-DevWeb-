@@ -1,0 +1,41 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Navbar from './components/Navbar.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import AdminRoute from './components/AdminRoute.jsx';
+
+// Page temporaire : chaque membre remplacera la sienne par la vraie page
+function Placeholder({ title }) {
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <p className="mt-1 text-muted-foreground">Page à venir.</p>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Navbar />
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <Routes>
+          <Route path="/" element={<Navigate to="/recipes" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/recipes" element={<ProtectedRoute><Placeholder title="Recettes" /></ProtectedRoute>} />
+          <Route path="/recipes/new" element={<ProtectedRoute><Placeholder title="Nouvelle recette" /></ProtectedRoute>} />
+          <Route path="/recipes/:id" element={<ProtectedRoute><Placeholder title="Détail d'une recette" /></ProtectedRoute>} />
+          <Route path="/recipes/:id/edit" element={<ProtectedRoute><Placeholder title="Modifier une recette" /></ProtectedRoute>} />
+          <Route path="/ingredients" element={<ProtectedRoute><Placeholder title="Ingrédients" /></ProtectedRoute>} />
+          <Route path="/lists" element={<ProtectedRoute><Placeholder title="Mes listes" /></ProtectedRoute>} />
+          <Route path="/lists/:id" element={<ProtectedRoute><Placeholder title="Détail d'une liste" /></ProtectedRoute>} />
+          <Route path="/admin" element={<AdminRoute><Placeholder title="Administration" /></AdminRoute>} />
+          {/* Toute URL inconnue renvoie vers les recettes */}
+          <Route path="*" element={<Navigate to="/recipes" />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
