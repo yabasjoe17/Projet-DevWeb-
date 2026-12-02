@@ -34,23 +34,25 @@ const seed = db.transaction(() => {
   const ing = {};
   const ingredients = [
     ['Farine', 'g'], ['Sucre', 'g'], ['Oeuf', 'pièce'], ['Lait', 'ml'],
-    ['Beurre', 'g'], ['Sel', 'g'], ['Poivre', 'g'], ['Tomate', 'pièce'],
-    ['Oignon', 'pièce'], ['Ail', 'gousse'], ['Carotte', 'pièce'], ['Champignons de Paris', 'g'],
-    ['Lardons', 'g'], ['Boeuf à braiser', 'g'], ['Boeuf haché', 'g'], ['Veau (épaule)', 'g'],
-    ['Cuisse de poulet', 'pièce'], ['Poivron', 'pièce'], ["Huile d'olive", 'ml'], ['Vin rouge', 'ml'],
-    ['Coulis de tomate', 'ml'], ['Feuilles de lasagne', 'g'], ['Gruyère râpé', 'g'], ['Crème fraîche', 'ml'],
-    ['Crème liquide', 'ml'], ['Citron', 'pièce'], ['Chocolat noir', 'g'], ['Pomme', 'pièce'],
-    ['Pâte brisée', 'pièce'], ['Cannelle', 'g'], ['Gousse de vanille', 'pièce'], ['Cassonade', 'g'],
+    ['Beurre', 'g'], ['Sel', 'g'], ['Poivre', 'g'], ["Huile d'olive", 'ml'],
+    ['Oignon', 'pièce'], ['Ail', 'gousse'], ['Carotte', 'pièce'], ['Céleri', 'branche'],
+    ['Persil', 'g'], ['Citron', 'pièce'], ['Spaghetti', 'g'], ['Guanciale', 'g'],
+    ['Pecorino romano', 'g'], ['Parmesan', 'g'], ['Feuilles de lasagne', 'g'], ['Boeuf haché', 'g'],
+    ['Passata (coulis de tomate)', 'ml'], ['Tomates pelées', 'g'], ['Vin rouge', 'ml'], ['Vin blanc', 'ml'],
+    ['Riz arborio', 'g'], ['Cèpes', 'g'], ['Bouillon de légumes', 'ml'], ['Jarret de veau', 'pièce'],
+    ['Mascarpone', 'g'], ['Biscuits à la cuillère', 'g'], ['Café', 'ml'], ['Cacao en poudre', 'g'],
+    ['Crème liquide', 'ml'], ['Gousse de vanille', 'pièce'], ['Gélatine', 'feuille'], ['Fruits rouges', 'g'],
+    ['Chocolat noir', 'g'], ["Poudre d'amande", 'g'], ['Sucre glace', 'g'],
   ];
   for (const [name, unit] of ingredients) {
     ing[name] = insertIngredient.run(name, unit, adminId).lastInsertRowid;
   }
 
-  // 4. Recettes : 4 plats et 3 desserts, réparties entre les comptes,
+  // 4. Recettes italiennes : 4 plats et 3 desserts, réparties entre les comptes,
   //    avec des recettes privées pour tester la visibilité
   const insertRecipe = db.prepare(`
-    INSERT INTO recipes (user_id, title, description, instructions, prep_time, servings, is_public)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO recipes (user_id, title, description, instructions, prep_time, servings, is_public, image_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const insertRecipeIngredient = db.prepare(
     'INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit) VALUES (?, ?, ?, ?)'
@@ -59,7 +61,8 @@ const seed = db.transaction(() => {
   // lignes : [nom de l'ingrédient, quantité, unité]
   function ajouterRecette(userId, r, lignes) {
     const id = insertRecipe.run(
-      userId, r.title, r.description, r.instructions, r.prep_time, r.servings, r.is_public ? 1 : 0
+      userId, r.title, r.description, r.instructions, r.prep_time, r.servings, r.is_public ? 1 : 0,
+      `/images/recipes/${r.image}.jpg` // photos dans frontend/public/images/recipes
     ).lastInsertRowid;
     for (const [nom, quantite, unite] of lignes) {
       insertRecipeIngredient.run(id, ing[nom], quantite, unite);
@@ -68,117 +71,130 @@ const seed = db.transaction(() => {
 
   // --- Plats ---
   ajouterRecette(aliceId, {
-    title: 'Boeuf bourguignon',
-    description: 'Le classique bourguignon, mijoté longtemps dans le vin rouge.',
+    title: 'Spaghetti alla carbonara',
+    image: 'spaghetti-carbonara',
+    description: "La vraie carbonara romaine : guanciale, pecorino et jaunes d'oeufs, sans crème.",
     instructions: [
-      '1. Couper le boeuf en gros cubes et le faire dorer dans le beurre avec les lardons.',
-      '2. Ajouter les oignons émincés et les carottes en rondelles, saupoudrer de farine.',
-      '3. Verser le vin rouge, ajouter l\'ail, saler, poivrer et couvrir.',
-      '4. Laisser mijoter 2 h 30 à feu doux.',
-      '5. Ajouter les champignons 30 min avant la fin.',
-    ].join('\n'),
-    prep_time: 40, servings: 6, is_public: true,
-  }, [
-    ['Boeuf à braiser', 1200, 'g'], ['Vin rouge', 750, 'ml'], ['Lardons', 200, 'g'],
-    ['Carotte', 3, 'pièce'], ['Oignon', 2, 'pièce'], ['Champignons de Paris', 250, 'g'],
-    ['Ail', 2, 'gousse'], ['Farine', 30, 'g'], ['Beurre', 30, 'g'],
-  ]);
-
-  ajouterRecette(aliceId, {
-    title: 'Lasagnes à la bolognaise',
-    description: 'Lasagnes maison avec sauce bolognaise et béchamel.',
-    instructions: [
-      '1. Faire revenir l\'oignon puis le boeuf haché, ajouter le coulis de tomate et laisser mijoter 20 min.',
-      '2. Béchamel : faire fondre le beurre, ajouter la farine, puis le lait en fouettant jusqu\'à épaississement.',
-      '3. Dans un plat, alterner feuilles de lasagne, bolognaise et béchamel.',
-      '4. Finir par la béchamel et le gruyère.',
-      '5. Cuire 40 min à 180 °C.',
-    ].join('\n'),
-    prep_time: 45, servings: 6, is_public: false,
-  }, [
-    ['Feuilles de lasagne', 250, 'g'], ['Boeuf haché', 500, 'g'], ['Coulis de tomate', 500, 'ml'],
-    ['Oignon', 1, 'pièce'], ['Lait', 500, 'ml'], ['Beurre', 50, 'g'], ['Farine', 50, 'g'],
-    ['Gruyère râpé', 150, 'g'],
-  ]);
-
-  ajouterRecette(bobId, {
-    title: 'Blanquette de veau',
-    description: 'Veau tendre dans une sauce blanche à la crème et au citron.',
-    instructions: [
-      '1. Mettre le veau dans une cocotte, couvrir d\'eau froide et porter à ébullition, écumer.',
-      '2. Ajouter les carottes, l\'oignon, saler, poivrer et cuire 1 h 30 à couvert.',
-      '3. Faire revenir les champignons dans un peu de beurre.',
-      '4. Préparer un roux avec le beurre et la farine, mouiller avec le bouillon filtré.',
-      '5. Hors du feu, ajouter la crème, le jaune d\'oeuf et le jus de citron, puis la viande et les champignons.',
-    ].join('\n'),
-    prep_time: 30, servings: 6, is_public: true,
-  }, [
-    ['Veau (épaule)', 1200, 'g'], ['Carotte', 2, 'pièce'], ['Oignon', 1, 'pièce'],
-    ['Champignons de Paris', 250, 'g'], ['Crème fraîche', 200, 'ml'], ['Oeuf', 1, 'pièce'],
-    ['Beurre', 40, 'g'], ['Farine', 40, 'g'], ['Citron', 1, 'pièce'],
-  ]);
-
-  ajouterRecette(adminId, {
-    title: 'Poulet basquaise',
-    description: 'Poulet mijoté avec poivrons et tomates.',
-    instructions: [
-      '1. Faire dorer les cuisses de poulet dans l\'huile d\'olive, puis les réserver.',
-      '2. Dans la même cocotte, faire revenir les oignons, l\'ail et les poivrons en lanières.',
-      '3. Ajouter les tomates coupées en morceaux, saler, poivrer.',
-      '4. Remettre le poulet et laisser mijoter 45 min à couvert.',
+      '1. Couper le guanciale en lardons et le faire dorer à sec dans une poêle.',
+      "2. Fouetter les jaunes d'oeufs avec le pecorino râpé et beaucoup de poivre.",
+      "3. Cuire les spaghetti al dente dans une eau bien salée, garder une louche d'eau de cuisson.",
+      "4. Hors du feu, mélanger les pâtes avec le guanciale, puis avec la crème d'oeufs.",
+      "5. Ajouter un peu d'eau de cuisson pour obtenir une sauce onctueuse et servir aussitôt.",
     ].join('\n'),
     prep_time: 25, servings: 4, is_public: true,
   }, [
-    ['Cuisse de poulet', 4, 'pièce'], ['Poivron', 3, 'pièce'], ['Tomate', 4, 'pièce'],
-    ['Oignon', 2, 'pièce'], ['Ail', 2, 'gousse'], ["Huile d'olive", 30, 'ml'],
+    ['Spaghetti', 400, 'g'], ['Guanciale', 150, 'g'], ['Oeuf', 4, 'pièce'],
+    ['Pecorino romano', 80, 'g'], ['Poivre', 3, 'g'],
+  ]);
+
+  ajouterRecette(aliceId, {
+    title: 'Lasagne alla bolognese',
+    image: 'lasagne',
+    description: 'Lasagnes à la bolognaise et à la béchamel, comme en Émilie-Romagne.',
+    instructions: [
+      "1. Faire revenir l'oignon, la carotte et le céleri hachés dans l'huile d'olive.",
+      '2. Ajouter le boeuf haché, le faire dorer, déglacer au vin rouge.',
+      '3. Ajouter la passata et laisser mijoter 1 h à feu doux.',
+      "4. Béchamel : faire fondre le beurre, ajouter la farine, puis le lait en fouettant jusqu'à épaississement.",
+      '5. Monter les lasagnes en alternant pâtes, ragù, béchamel et parmesan.',
+      '6. Cuire 40 min à 180 °C et laisser reposer 10 min avant de servir.',
+    ].join('\n'),
+    prep_time: 50, servings: 6, is_public: false,
+  }, [
+    ['Feuilles de lasagne', 250, 'g'], ['Boeuf haché', 500, 'g'], ['Passata (coulis de tomate)', 700, 'ml'],
+    ['Oignon', 1, 'pièce'], ['Carotte', 1, 'pièce'], ['Céleri', 1, 'branche'], ['Vin rouge', 100, 'ml'],
+    ['Lait', 750, 'ml'], ['Beurre', 60, 'g'], ['Farine', 60, 'g'], ['Parmesan', 100, 'g'],
+    ["Huile d'olive", 30, 'ml'],
+  ]);
+
+  ajouterRecette(bobId, {
+    title: 'Risotto ai funghi porcini',
+    image: 'risotto-funghi',
+    description: 'Risotto crémeux aux cèpes, monté au beurre et au parmesan.',
+    instructions: [
+      '1. Faire chauffer le bouillon et le garder frémissant.',
+      "2. Faire revenir l'oignon émincé dans un peu de beurre, ajouter le riz et le nacrer 2 min.",
+      '3. Déglacer au vin blanc et laisser évaporer.',
+      '4. Ajouter le bouillon louche par louche en remuant, pendant environ 18 min.',
+      '5. À mi-cuisson, ajouter les cèpes poêlés.',
+      '6. Hors du feu, incorporer le reste du beurre et le parmesan, couvrir 2 min puis servir.',
+    ].join('\n'),
+    prep_time: 35, servings: 4, is_public: true,
+  }, [
+    ['Riz arborio', 320, 'g'], ['Cèpes', 300, 'g'], ['Bouillon de légumes', 1000, 'ml'],
+    ['Vin blanc', 100, 'ml'], ['Oignon', 1, 'pièce'], ['Beurre', 60, 'g'], ['Parmesan', 60, 'g'],
+  ]);
+
+  ajouterRecette(adminId, {
+    title: 'Osso buco alla milanese',
+    image: 'osso-buco',
+    description: 'Jarret de veau braisé, servi avec une gremolata au citron.',
+    instructions: [
+      "1. Fariner les jarrets et les faire dorer dans l'huile d'olive, puis les réserver.",
+      "2. Faire revenir l'oignon, la carotte et le céleri hachés.",
+      '3. Déglacer au vin blanc, ajouter les tomates pelées et le bouillon.',
+      '4. Remettre les jarrets, couvrir et laisser mijoter 1 h 30 à feu doux.',
+      "5. Gremolata : mélanger le zeste du citron, l'ail et le persil hachés, en parsemer la viande au moment de servir.",
+    ].join('\n'),
+    prep_time: 30, servings: 4, is_public: true,
+  }, [
+    ['Jarret de veau', 4, 'pièce'], ['Farine', 30, 'g'], ["Huile d'olive", 40, 'ml'],
+    ['Oignon', 1, 'pièce'], ['Carotte', 1, 'pièce'], ['Céleri', 1, 'branche'], ['Vin blanc', 200, 'ml'],
+    ['Tomates pelées', 400, 'g'], ['Bouillon de légumes', 300, 'ml'], ['Citron', 1, 'pièce'],
+    ['Ail', 1, 'gousse'], ['Persil', 15, 'g'],
   ]);
 
   // --- Desserts ---
   ajouterRecette(aliceId, {
-    title: 'Moelleux au chocolat',
-    description: 'Gâteau fondant au coeur, prêt en 30 minutes.',
+    title: 'Tiramisù',
+    image: 'tiramisu',
+    description: 'Le classique au mascarpone et au café, à préparer la veille.',
     instructions: [
-      '1. Faire fondre le chocolat et le beurre au bain-marie.',
-      '2. Fouetter les oeufs avec le sucre, puis ajouter le chocolat fondu.',
-      '3. Incorporer la farine.',
-      '4. Verser dans un moule beurré et cuire 20 min à 180 °C.',
+      "1. Séparer les blancs des jaunes. Fouetter les jaunes avec le sucre jusqu'à ce qu'ils blanchissent.",
+      "2. Ajouter le mascarpone et mélanger jusqu'à obtenir une crème lisse.",
+      '3. Monter les blancs en neige et les incorporer délicatement.',
+      '4. Tremper rapidement les biscuits dans le café froid et en tapisser un plat.',
+      '5. Alterner couches de biscuits et de crème, finir par la crème.',
+      '6. Laisser au frigo au moins 6 h et saupoudrer de cacao juste avant de servir.',
     ].join('\n'),
-    prep_time: 15, servings: 6, is_public: true,
+    prep_time: 30, servings: 6, is_public: true,
   }, [
-    ['Chocolat noir', 200, 'g'], ['Beurre', 100, 'g'], ['Sucre', 100, 'g'],
-    ['Oeuf', 4, 'pièce'], ['Farine', 50, 'g'],
+    ['Mascarpone', 500, 'g'], ['Oeuf', 4, 'pièce'], ['Sucre', 100, 'g'],
+    ['Biscuits à la cuillère', 300, 'g'], ['Café', 300, 'ml'], ['Cacao en poudre', 20, 'g'],
   ]);
 
   ajouterRecette(bobId, {
-    title: 'Tarte aux pommes',
-    description: 'Tarte fine aux pommes et à la cannelle.',
+    title: 'Panna cotta aux fruits rouges',
+    image: 'panna-cotta',
+    description: 'Crème cuite à la vanille, servie avec un coulis de fruits rouges.',
     instructions: [
-      '1. Étaler la pâte brisée dans un moule et la piquer à la fourchette.',
-      '2. Éplucher les pommes et les couper en fines lamelles.',
-      '3. Les disposer en rosace sur la pâte.',
-      '4. Saupoudrer de sucre et de cannelle, ajouter quelques noisettes de beurre.',
-      '5. Cuire 35 min à 200 °C.',
+      "1. Faire ramollir la gélatine dans un bol d'eau froide.",
+      '2. Chauffer la crème avec le sucre et la gousse de vanille fendue, sans faire bouillir.',
+      '3. Hors du feu, ajouter la gélatine essorée et bien mélanger.',
+      '4. Verser dans des verrines et laisser prendre 4 h au frigo.',
+      '5. Mixer les fruits rouges avec un peu de sucre et napper les panna cotta avant de servir.',
     ].join('\n'),
     prep_time: 20, servings: 6, is_public: false,
   }, [
-    ['Pâte brisée', 1, 'pièce'], ['Pomme', 5, 'pièce'], ['Sucre', 60, 'g'],
-    ['Beurre', 30, 'g'], ['Cannelle', 2, 'g'],
+    ['Crème liquide', 500, 'ml'], ['Sucre', 60, 'g'], ['Gousse de vanille', 1, 'pièce'],
+    ['Gélatine', 3, 'feuille'], ['Fruits rouges', 250, 'g'],
   ]);
 
   ajouterRecette(adminId, {
-    title: 'Crème brûlée',
-    description: 'Crème à la vanille et sa croûte de sucre caramélisé.',
+    title: 'Torta caprese',
+    image: 'torta-caprese',
+    description: 'Gâteau de Capri au chocolat et aux amandes, sans farine.',
     instructions: [
-      '1. Faire chauffer la crème avec la gousse de vanille fendue, laisser infuser 10 min.',
-      '2. Fouetter les jaunes d\'oeufs avec le sucre, puis verser la crème chaude dessus.',
-      '3. Répartir dans des ramequins et cuire 1 h à 100 °C.',
-      '4. Laisser refroidir au moins 2 h au frigo.',
-      '5. Saupoudrer de cassonade et caraméliser au chalumeau juste avant de servir.',
+      '1. Faire fondre le chocolat et le beurre au bain-marie.',
+      "2. Fouetter les jaunes d'oeufs avec le sucre, puis ajouter le chocolat fondu.",
+      "3. Incorporer la poudre d'amande.",
+      '4. Monter les blancs en neige et les incorporer délicatement.',
+      '5. Cuire 40 min à 170 °C, laisser refroidir et saupoudrer de sucre glace.',
     ].join('\n'),
-    prep_time: 20, servings: 4, is_public: true,
+    prep_time: 25, servings: 8, is_public: true,
   }, [
-    ['Crème liquide', 500, 'ml'], ['Oeuf', 5, 'pièce'], ['Sucre', 100, 'g'],
-    ['Gousse de vanille', 1, 'pièce'], ['Cassonade', 40, 'g'],
+    ['Chocolat noir', 200, 'g'], ['Beurre', 150, 'g'], ['Sucre', 150, 'g'],
+    ['Oeuf', 4, 'pièce'], ["Poudre d'amande", 200, 'g'], ['Sucre glace', 10, 'g'],
   ]);
 });
 
