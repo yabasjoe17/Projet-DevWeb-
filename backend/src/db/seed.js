@@ -23,11 +23,11 @@ const seed = db.transaction(() => {
   const insertUser = db.prepare(
     'INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)'
   );
-  const adminId = insertUser.run('admin', 'admin@test.com', hash, 'admin').lastInsertRowid;
-  const aliceId = insertUser.run('alice', 'alice@test.com', hash, 'user').lastInsertRowid;
-  const bobId = insertUser.run('bob', 'bob@test.com', hash, 'user').lastInsertRowid;
+  const joeId = insertUser.run('joe', 'joe@test.com', hash, 'admin').lastInsertRowid;
+  const williamId = insertUser.run('william', 'william@test.com', hash, 'user').lastInsertRowid;
+  const mathisId = insertUser.run('mathis', 'mathis@test.com', hash, 'user').lastInsertRowid;
 
-  // 3. Ingrédients (créés par l'admin)
+  // 3. Ingrédients (créés par joe, l'admin)
   const insertIngredient = db.prepare(
     'INSERT INTO ingredients (name, default_unit, created_by) VALUES (?, ?, ?)'
   );
@@ -45,7 +45,7 @@ const seed = db.transaction(() => {
     ['Chocolat noir', 'g'], ["Poudre d'amande", 'g'], ['Sucre glace', 'g'],
   ];
   for (const [name, unit] of ingredients) {
-    ing[name] = insertIngredient.run(name, unit, adminId).lastInsertRowid;
+    ing[name] = insertIngredient.run(name, unit, joeId).lastInsertRowid;
   }
 
   // 4. Recettes italiennes : 4 plats et 3 desserts, réparties entre les comptes,
@@ -70,7 +70,7 @@ const seed = db.transaction(() => {
   }
 
   // --- Plats ---
-  ajouterRecette(aliceId, {
+  ajouterRecette(williamId, {
     title: 'Spaghetti alla carbonara',
     image: 'spaghetti-carbonara',
     description: "La vraie carbonara romaine : guanciale, pecorino et jaunes d'oeufs, sans crème.",
@@ -87,7 +87,7 @@ const seed = db.transaction(() => {
     ['Pecorino romano', 80, 'g'], ['Poivre', 3, 'g'],
   ]);
 
-  ajouterRecette(aliceId, {
+  ajouterRecette(williamId, {
     title: 'Lasagne alla bolognese',
     image: 'lasagne',
     description: 'Lasagnes à la bolognaise et à la béchamel, comme en Émilie-Romagne.',
@@ -107,7 +107,7 @@ const seed = db.transaction(() => {
     ["Huile d'olive", 30, 'ml'],
   ]);
 
-  ajouterRecette(bobId, {
+  ajouterRecette(mathisId, {
     title: 'Risotto ai funghi porcini',
     image: 'risotto-funghi',
     description: 'Risotto crémeux aux cèpes, monté au beurre et au parmesan.',
@@ -125,7 +125,7 @@ const seed = db.transaction(() => {
     ['Vin blanc', 100, 'ml'], ['Oignon', 1, 'pièce'], ['Beurre', 60, 'g'], ['Parmesan', 60, 'g'],
   ]);
 
-  ajouterRecette(adminId, {
+  ajouterRecette(joeId, {
     title: 'Osso buco alla milanese',
     image: 'osso-buco',
     description: 'Jarret de veau braisé, servi avec une gremolata au citron.',
@@ -145,7 +145,7 @@ const seed = db.transaction(() => {
   ]);
 
   // --- Desserts ---
-  ajouterRecette(aliceId, {
+  ajouterRecette(williamId, {
     title: 'Tiramisù',
     image: 'tiramisu',
     description: 'Le classique au mascarpone et au café, à préparer la veille.',
@@ -163,7 +163,7 @@ const seed = db.transaction(() => {
     ['Biscuits à la cuillère', 300, 'g'], ['Café', 300, 'ml'], ['Cacao en poudre', 20, 'g'],
   ]);
 
-  ajouterRecette(bobId, {
+  ajouterRecette(mathisId, {
     title: 'Panna cotta aux fruits rouges',
     image: 'panna-cotta',
     description: 'Crème cuite à la vanille, servie avec un coulis de fruits rouges.',
@@ -180,7 +180,7 @@ const seed = db.transaction(() => {
     ['Gélatine', 3, 'feuille'], ['Fruits rouges', 250, 'g'],
   ]);
 
-  ajouterRecette(adminId, {
+  ajouterRecette(joeId, {
     title: 'Torta caprese',
     image: 'torta-caprese',
     description: 'Gâteau de Capri au chocolat et aux amandes, sans farine.',
@@ -200,4 +200,4 @@ const seed = db.transaction(() => {
 
 seed();
 console.log('Données de démo insérées :');
-console.log('  admin@test.com / alice@test.com / bob@test.com (mot de passe : ' + DEMO_PASSWORD + ')');
+console.log('  joe@test.com (admin) / william@test.com / mathis@test.com (mot de passe : ' + DEMO_PASSWORD + ')');
