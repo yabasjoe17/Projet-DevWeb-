@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Recipes from './pages/Recipes.jsx';
+import RecipeDetail from './pages/RecipeDetail.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import AdminRoute from './components/AdminRoute.jsx';
 
@@ -27,7 +28,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/recipes" element={<ProtectedRoute><Recipes /></ProtectedRoute>} />
           <Route path="/recipes/new" element={<ProtectedRoute><Placeholder title="Nouvelle recette" /></ProtectedRoute>} />
-          <Route path="/recipes/:id" element={<ProtectedRoute><Placeholder title="Détail d'une recette" /></ProtectedRoute>} />
+          <Route path="/recipes/:id" element={<ProtectedRoute><RecipeDetail /></ProtectedRoute>} />
           <Route path="/recipes/:id/edit" element={<ProtectedRoute><Placeholder title="Modifier une recette" /></ProtectedRoute>} />
           <Route path="/ingredients" element={<ProtectedRoute><Placeholder title="Ingrédients" /></ProtectedRoute>} />
           <Route path="/lists" element={<ProtectedRoute><Placeholder title="Mes listes" /></ProtectedRoute>} />
