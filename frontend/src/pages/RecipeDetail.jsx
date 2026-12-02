@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Clock, Users } from 'lucide-react';
 import { apiFetch } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import RecipeImage from '../components/RecipeImage.jsx';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -15,7 +16,7 @@ function formatQuantite(q) {
 }
 
 // Met l'unité au pluriel quand c'est un mot (2 gousses, 3 pièces) ; g, ml... ne changent pas
-const UNITES_MOTS = ['pièce', 'gousse', 'tranche', 'feuille', 'pincée', 'cuillère', 'sachet', 'boîte'];
+const UNITES_MOTS = ['pièce', 'gousse', 'branche', 'tranche', 'feuille', 'pincée', 'cuillère', 'sachet', 'boîte'];
 function formatUnite(unite, q) {
   if (!unite) return '';
   return q > 1 && UNITES_MOTS.includes(unite) ? `${unite}s` : unite;
@@ -25,6 +26,7 @@ export default function RecipeDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -80,11 +82,17 @@ export default function RecipeDetail() {
     }
   }
 
+  // Retour à la page d'avant (garde l'onglet choisi, ex. ?scope=public).
+  // Si on est arrivé directement sur cette adresse, il n'y a pas de page d'avant
+  // dans l'appli (location.key vaut "default") : on va alors sur la liste.
+  function retourner() {
+    if (location.key !== 'default') navigate(-1);
+    else navigate('/recipes');
+  }
+
   const retour = (
-    <Button variant="ghost" size="sm" asChild>
-      <Link to="/recipes">
-        <ArrowLeft /> Retour aux recettes
-      </Link>
+    <Button variant="ghost" size="sm" onClick={retourner}>
+      <ArrowLeft /> Retour aux recettes
     </Button>
   );
 
@@ -157,6 +165,15 @@ export default function RecipeDetail() {
           </div>
         )}
       </div>
+
+      {/* Pas de grand bloc vide si la recette n'a pas de photo ou si le lien est cassé */}
+      <RecipeImage
+        src={recipe.image_url}
+        alt={recipe.title}
+        placeholder={false}
+        className="h-72 w-full sm:h-96"
+      />
+
 
       {recipe.description && <p className="text-lg">{recipe.description}</p>}
 
