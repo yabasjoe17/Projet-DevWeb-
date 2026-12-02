@@ -5,6 +5,7 @@ import { apiFetch } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import RecipeImage from '../components/RecipeImage.jsx';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -63,7 +64,8 @@ export default function Recipes() {
       key: 'title',
       label: 'Titre',
       render: (r) => (
-        <Link to={`/recipes/${r.id}`} className="font-medium hover:underline">
+        <Link to={`/recipes/${r.id}`} className="flex items-center gap-3 font-medium hover:underline">
+          <RecipeImage src={r.image_url} alt="" className="size-10 shrink-0" />
           {r.title}
         </Link>
       ),
