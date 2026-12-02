@@ -10,7 +10,11 @@ export default function RecipeImage({ src, alt, className, placeholder = true })
   // On retient le lien qui a échoué : si src change, on réessaie avec le nouveau
   const [lienCasse, setLienCasse] = useState(null);
 
-  if (!src || lienCasse === src) {
+  // Mêmes liens acceptés que le backend : http(s)://... ou /images/...
+  // (l'aperçu du formulaire reçoit ce que l'utilisateur tape, valide ou non)
+  const lienValide = /^https?:\/\/\S+$/i.test(src ?? '') || /^\/(?!\/)\S*$/.test(src ?? '');
+
+  if (!lienValide || lienCasse === src) {
     if (!placeholder) return null;
     return (
       <div className={cn('flex items-center justify-center rounded-md bg-muted text-muted-foreground', className)}>
