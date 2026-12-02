@@ -29,7 +29,7 @@ export default function App() {
           <Route path="/recipes/new" element={<ProtectedRoute><Placeholder title="Nouvelle recette" /></ProtectedRoute>} />
           <Route path="/recipes/:id" element={<ProtectedRoute><Placeholder title="Détail d'une recette" /></ProtectedRoute>} />
           <Route path="/recipes/:id/edit" element={<ProtectedRoute><Placeholder title="Modifier une recette" /></ProtectedRoute>} />
-          <Route path="/ingredients" element={<ProtectedRoute><Ingredients />/></ProtectedRoute>} />
+          <Route path="/ingredients" element={<ProtectedRoute><Ingredients>/></ProtectedRoute>} />
           <Route path="/lists" element={<ProtectedRoute><Placeholder title="Mes listes" /></ProtectedRoute>} />
           <Route path="/lists/:id" element={<ProtectedRoute><Placeholder title="Détail d'une liste" /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute><Placeholder title="Administration" /></AdminRoute>} />
