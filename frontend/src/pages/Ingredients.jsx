@@ -1,22 +1,38 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Plus } from 'lucide-react';
 import { apiFetch } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import DataTable from '../components/DataTable.jsx';
+import ConfirmModal from '../components/ConfirmModal.jsx';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const LIMIT = 10; // nombre d'ingrédients par page
+const LIMIT = 10;
 
 export default function Ingredients() {
-  // Liste : recherche et pagination faites par le serveur (?search=&page=&limit=)
+  const { user } = useAuth();
+
   const [ingredients, setIngredients] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [aSupprimer, setASupprimer] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
-    // "ignore" évite d'afficher une vieille réponse si on a retapé entre-temps
     let ignore = false;
     setLoading(true);
     const params = new URLSearchParams({ search, page, limit: LIMIT });
@@ -31,20 +47,61 @@ export default function Ingredients() {
     return () => {
       ignore = true;
     };
-  }, [search, page]);
+  }, [search, page, reload]);
 
-  // Appelé par le DataTable 300 ms après la dernière frappe
   function handleSearch(texte) {
     setSearch(texte);
-    setPage(1); // une nouvelle recherche repart de la page 1
+    setPage(1);
+  }
+
+  async function handleAdd(e) {
+    e.preventDefault();
+    setFormError('');
+    setSuccess('');
+    setAdding(true);
+    try {
+      const data = await apiFetch('/ingredients', {
+        method: 'POST',
+        body: { name, default_unit: unit || undefined },
+      });
+      setSuccess(`« ${data.ingredient.name} » a été ajouté au catalogue.`);
+      setName('');
+      setUnit('');
+      setReload((n) => n + 1);
+    } catch (err) {
+      setFormError(err.message);
+    }
+    setAdding(false);
+  }
+
+  async function confirmerSuppression() {
+    setDeleting(true);
+    setError('');
+    try {
+      await apiFetch(`/ingredients/${aSupprimer.id}`, { method: 'DELETE' });
+      if (ingredients.length === 1 && page > 1) setPage(page - 1);
+      else setReload((n) => n + 1);
+    } catch (err) {
+      setError(err.message);
+    }
+    setASupprimer(null);
+    setDeleting(false);
   }
 
   const columns = [
     { key: 'name', label: 'Nom', render: (i) => <span className="font-medium">{i.name}</span> },
     { key: 'default_unit', label: 'Unité', render: (i) => i.default_unit || '—' },
-    // creator est NULL si le compte du créateur a été supprimé
     { key: 'creator', label: 'Ajouté par', render: (i) => i.creator || '—' },
   ];
+
+  function renderActions(i) {
+    if (i.created_by !== user.id && user.role !== 'admin') return null;
+    return (
+      <Button variant="destructive" size="sm" onClick={() => setASupprimer(i)}>
+        Supprimer
+      </Button>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -54,6 +111,39 @@ export default function Ingredients() {
           Catalogue commun : tout le monde peut l'utiliser dans ses recettes et ses listes.
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Ajouter un ingrédient</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAdd} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="grid flex-1 gap-2">
+              <Label htmlFor="name">Nom</Label>
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
+            </div>
+            <div className="grid gap-2 sm:w-40">
+              <Label htmlFor="unit">Unité (facultatif)</Label>
+              <Input id="unit" placeholder="g, ml, pièce..." value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={20} />
+            </div>
+            <Button type="submit" disabled={adding}>
+              <Plus /> {adding ? 'Ajout...' : 'Ajouter'}
+            </Button>
+          </form>
+          {formError && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertCircle />
+              <AlertDescription>{formError}</AlertDescription>
+            </Alert>
+          )}
+          {success && (
+            <Alert className="mt-4">
+              <CheckCircle2 />
+              <AlertDescription>{success}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
 
       {error && (
         <Alert variant="destructive">
@@ -65,12 +155,21 @@ export default function Ingredients() {
       <DataTable
         columns={columns}
         data={ingredients}
+        renderActions={renderActions}
         emptyMessage={loading ? 'Chargement...' : 'Aucun ingrédient trouvé'}
         onSearch={handleSearch}
         onPageChange={setPage}
         page={page}
         limit={LIMIT}
         total={total}
+      />
+
+      <ConfirmModal
+        open={aSupprimer !== null}
+        message={`Supprimer « ${aSupprimer?.name} » du catalogue ?`}
+        onConfirm={confirmerSuppression}
+        onCancel={() => setASupprimer(null)}
+        loading={deleting}
       />
     </div>
   );
