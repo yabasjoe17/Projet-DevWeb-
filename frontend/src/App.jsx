@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
+import ScrollToTop from './components/ScrollToTop.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Recipes from './pages/Recipes.jsx';
@@ -20,6 +21,7 @@ function Placeholder({ title }) {
 export default function App() {
   return (
     <>
+      <ScrollToTop />
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-8">
         <Routes>
