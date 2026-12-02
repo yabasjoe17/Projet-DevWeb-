@@ -2,6 +2,7 @@
 // Attention : efface d'abord toutes les données existantes.
 import bcrypt from 'bcryptjs';
 import db from '../config/db.js';
+import { creerTables } from './creerTables.js';
 
 // Mot de passe commun aux comptes de démo (à écrire dans le README)
 const DEMO_PASSWORD = 'password123';
@@ -198,6 +199,8 @@ const seed = db.transaction(() => {
   ]);
 });
 
+// Sur une base neuve, les tables n'existent pas encore : on les crée d'abord
+creerTables();
 seed();
 console.log('Données de démo insérées :');
 console.log('  joe@test.com (admin) / william@test.com / mathis@test.com (mot de passe : ' + DEMO_PASSWORD + ')');
