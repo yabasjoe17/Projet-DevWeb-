@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS recipes (
   prep_time    INTEGER CHECK (prep_time >= 0),   -- en minutes
   servings     INTEGER CHECK (servings >= 1),    -- nombre de personnes
   is_public    INTEGER NOT NULL DEFAULT 0 CHECK (is_public IN (0, 1)),
+  image_url    TEXT,                               -- lien vers une photo du plat (facultatif)
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
