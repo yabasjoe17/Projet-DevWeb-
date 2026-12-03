@@ -1,6 +1,6 @@
 import db from '../config/db.js';
 
-const colonnes = 'r.id, r.user_id, u.username AS author, r.title, r.description, r.instructions, r.prep_time, r.servings, r.is_public, r.created_at';
+const colonnes = 'r.id, r.user_id, u.username AS author, r.title, r.description, r.instructions, r.prep_time, r.servings, r.is_public, r.image_url, r.created_at';
 
 function trouverRecette(id) {
   return db
@@ -66,11 +66,11 @@ export function getRecipe(req, res) {
 }
 
 export function createRecipe(req, res) {
-  const { title, description, instructions, prep_time, servings, is_public, ingredients } = req.body;
+  const { title, description, instructions, prep_time, servings, is_public, image_url, ingredients } = req.body;
   const creer = db.transaction(() => {
     const resultat = db
-      .prepare('INSERT INTO recipes (user_id, title, description, instructions, prep_time, servings, is_public) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(req.user.id, title, description || null, instructions, prep_time ?? null, servings ?? null, is_public ? 1 : 0);
+      .prepare('INSERT INTO recipes (user_id, title, description, instructions, prep_time, servings, is_public, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(req.user.id, title, description || null, instructions, prep_time ?? null, servings ?? null, is_public ? 1 : 0, image_url || null);
     enregistrerIngredients(resultat.lastInsertRowid, ingredients || []);
     return resultat.lastInsertRowid;
   });
@@ -90,10 +90,10 @@ export function updateRecipe(req, res) {
   if (!recette || recette.user_id !== req.user.id) {
     return res.status(404).json({ error: 'Recette introuvable' });
   }
-  const { title, description, instructions, prep_time, servings, is_public, ingredients } = req.body;
+  const { title, description, instructions, prep_time, servings, is_public, image_url, ingredients } = req.body;
   const modifier = db.transaction(() => {
-    db.prepare('UPDATE recipes SET title = ?, description = ?, instructions = ?, prep_time = ?, servings = ?, is_public = ? WHERE id = ?')
-      .run(title, description || null, instructions, prep_time ?? null, servings ?? null, is_public === undefined ? recette.is_public : is_public ? 1 : 0, id);
+    db.prepare('UPDATE recipes SET title = ?, description = ?, instructions = ?, prep_time = ?, servings = ?, is_public = ?, image_url = ? WHERE id = ?')
+      .run(title, description || null, instructions, prep_time ?? null, servings ?? null, is_public === undefined ? recette.is_public : is_public ? 1 : 0, image_url || null, id);
     if (ingredients) {
       db.prepare('DELETE FROM recipe_ingredients WHERE recipe_id = ?').run(id);
       enregistrerIngredients(id, ingredients);
