@@ -60,9 +60,11 @@ export default function DataTable({
       );
 
   // Pagination : soit donnée par le serveur, soit calculée ici
-  const page = serverMode ? serverPage || 1 : localPage;
   const total = serverMode ? serverTotal ?? data.length : filtered.length;
   const nbPages = Math.max(1, Math.ceil(total / limit));
+  // Math.min : si on supprime la dernière ligne de la dernière page,
+  // on revient sur la page d'avant au lieu d'afficher une page vide ("Page 3 sur 2")
+  const page = serverMode ? serverPage || 1 : Math.min(localPage, nbPages);
   const rows = serverMode ? data : filtered.slice((page - 1) * limit, page * limit);
 
   function changePage(newPage) {

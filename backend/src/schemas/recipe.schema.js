@@ -13,6 +13,17 @@ export const recipeSchema = z.object({
   prep_time: z.number().int().min(0, 'Le temps ne peut pas être négatif').optional(),
   servings: z.number().int().min(1, 'Il faut au moins 1 personne').optional(),
   is_public: z.boolean({ error: 'is_public doit être true ou false' }).optional(),
+  // Lien http(s) vers une photo, ou chemin d'une image du site ("/images/...").
+  // Tout le reste est refusé, en particulier les liens "javascript:" ou "data:".
+  image_url: z
+    .string({ error: "L'image doit être un lien" })
+    .trim()
+    .max(500, 'Lien trop long')
+    .refine(
+      (v) => v === '' || /^https?:\/\/\S+$/i.test(v) || /^\/(?!\/)\S*$/.test(v),
+      "L'image doit être un lien qui commence par http:// ou https://"
+    )
+    .optional(),
   ingredients: z
     .array(ligneIngredient)
     .max(50, "Trop d'ingrédients")
