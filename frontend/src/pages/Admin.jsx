@@ -110,7 +110,7 @@ export default function Admin() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Administration</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Administration</h1>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {CARTES.map(({ key, label, icon: Icon }) => (
@@ -120,7 +120,7 @@ export default function Admin() {
               <Icon className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-semibold" data-stat={key}>{stats ? stats[key] : '…'}</p>
+              <p className="text-4xl font-extrabold tracking-tight" data-stat={key}>{stats ? stats[key] : '…'}</p>
             </CardContent>
           </Card>
         ))}

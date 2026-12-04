@@ -105,8 +105,8 @@ export default function Recipes() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Recettes</h1>
-        <Button asChild>
+        <h1 className="text-3xl font-extrabold tracking-tight">Recettes</h1>
+        <Button variant="brand" asChild>
           <Link to="/recipes/new">
             <Plus /> Nouvelle recette
           </Link>

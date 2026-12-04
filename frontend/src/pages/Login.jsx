@@ -22,19 +22,19 @@ export default function Login() {
     setSending(true);
     try {
       await login(email, password);
-      navigate('/recipes');
+      navigate('/');
     } catch (err) {
       setError(err.message);
     }
     setSending(false);
   }
 
-  if (user) return <Navigate to="/recipes" />;
+  if (user) return <Navigate to="/" />;
 
   return (
-    <Card className="mx-auto mt-10 w-full max-w-sm">
+    <Card className="mx-auto mt-6 w-full max-w-md rounded-[28px] p-2 shadow-sm sm:mt-12">
       <CardHeader>
-        <CardTitle className="text-xl">Connexion</CardTitle>
+        <CardTitle className="text-3xl font-extrabold tracking-tight">Connexion</CardTitle>
         <CardDescription>Connecte-toi pour retrouver tes recettes et tes listes.</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
@@ -55,7 +55,7 @@ export default function Login() {
           </div>
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={sending}>
+          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={sending}>
             {sending ? 'Connexion...' : 'Se connecter'}
           </Button>
           <p className="text-sm text-muted-foreground">

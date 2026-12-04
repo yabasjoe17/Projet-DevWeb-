@@ -127,7 +127,7 @@ export default function ListDetail() {
     <div className="space-y-6">
       <div className="space-y-2">
         {retour}
-        <h1 className="text-2xl font-semibold tracking-tight">{list.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{list.name}</h1>
         <p className="text-muted-foreground">
           {list.items.length === 0
             ? 'Aucun article pour le moment.'

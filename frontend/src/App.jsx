@@ -12,25 +12,16 @@ import Ingredients from './pages/Ingredients.jsx';
 import Admin from './pages/Admin.jsx';
 import Lists from './pages/Lists.jsx';
 import ListDetail from './pages/ListDetail.jsx';
-
-// Page temporaire : chaque membre remplacera la sienne par la vraie page
-function Placeholder({ title }) {
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-1 text-muted-foreground">Page à venir.</p>
-    </div>
-  );
-}
+import Accueil from './pages/Accueil.jsx';
 
 export default function App() {
   return (
     <>
       <ScrollToTop />
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <Routes>
-          <Route path="/" element={<Navigate to="/recipes" />} />
+          <Route path="/" element={<ProtectedRoute><Accueil /></ProtectedRoute>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/recipes" element={<ProtectedRoute><Recipes /></ProtectedRoute>} />
@@ -41,8 +32,8 @@ export default function App() {
           <Route path="/lists" element={<ProtectedRoute><Lists /></ProtectedRoute>} />
           <Route path="/lists/:id" element={<ProtectedRoute><ListDetail /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
-          {/* Toute URL inconnue renvoie vers les recettes */}
-          <Route path="*" element={<Navigate to="/recipes" />} />
+          {/* Toute URL inconnue renvoie vers l'accueil */}
+          <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
     </>

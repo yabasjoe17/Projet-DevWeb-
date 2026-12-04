@@ -6,7 +6,7 @@ export default function AdminRoute({ children }) {
 
   if (loading) return <p>Chargement...</p>;
   if (!user) return <Navigate to="/login" />;
-  if (user.role !== 'admin') return <Navigate to="/recipes" />;
+  if (user.role !== 'admin') return <Navigate to="/" />;
 
   return children;
 }
