@@ -17,6 +17,7 @@ import RecipeImage from '../components/RecipeImage.jsx';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { majuscule } from '@/lib/format';
 
 // Filtres de la grille de recettes
 const FILTRES = [
@@ -49,7 +50,7 @@ function Hero({ recette }) {
         <span className="w-fit rounded-full bg-brand px-3 py-1 text-xs font-bold tracking-wide text-brand-foreground uppercase">
           Recette du jour
         </span>
-        <h2 className="text-3xl leading-tight font-extrabold sm:text-5xl">{recette.title}</h2>
+        <h2 className="text-3xl leading-tight font-extrabold sm:text-5xl">{majuscule(recette.title)}</h2>
         <div className="flex flex-wrap gap-4 text-sm text-white/85">
           {recette.prep_time != null && (
             <span className="flex items-center gap-1.5">
@@ -61,7 +62,7 @@ function Hero({ recette }) {
               <Users className="size-4" /> {recette.servings} pers.
             </span>
           )}
-          {recette.author && <span>par {recette.author}</span>}
+          {recette.author && <span>par {majuscule(recette.author)}</span>}
         </div>
         <span className="mt-1 flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-black transition-colors group-hover:bg-white/90">
           Voir la recette <ArrowRight className="size-4" />
@@ -92,8 +93,8 @@ function CarteRecette({ recette, estAMoi }) {
         )}
       </div>
       <div>
-        <h3 className="leading-snug font-bold group-hover:underline">{recette.title}</h3>
-        <p className="text-sm text-muted-foreground">{estAMoi ? 'Ma recette' : `par ${recette.author}`}</p>
+        <h3 className="leading-snug font-bold group-hover:underline">{majuscule(recette.title)}</h3>
+        <p className="text-sm text-muted-foreground">{estAMoi ? 'Ma recette' : `par ${majuscule(recette.author)}`}</p>
       </div>
     </Link>
   );
@@ -175,7 +176,7 @@ export default function Accueil() {
         <div>
           <p className="text-sm font-semibold text-brand">{estAdmin ? 'Espace administrateur' : 'Ma Cuisine'}</p>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Bonjour {user.username} 👋
+            Bonjour {majuscule(user.username)} 👋
           </h1>
           <p className="mt-1 text-muted-foreground">
             Qu’est-ce qu’on cuisine aujourd’hui ?

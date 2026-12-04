@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import UniteInput from '../components/UniteInput.jsx';
+import { majuscule, nomUnite } from '@/lib/format';
 
 const LIMIT = 10;
 
@@ -64,7 +66,7 @@ export default function Ingredients() {
         method: 'POST',
         body: { name, default_unit: unit || undefined },
       });
-      setSuccess(`« ${data.ingredient.name} » a été ajouté au catalogue.`);
+      setSuccess(`« ${majuscule(data.ingredient.name)} » a été ajouté au catalogue.`);
       setName('');
       setUnit('');
       setReload((n) => n + 1);
@@ -89,9 +91,9 @@ export default function Ingredients() {
   }
 
   const columns = [
-    { key: 'name', label: 'Nom', render: (i) => <span className="font-medium">{i.name}</span> },
-    { key: 'default_unit', label: 'Unité', render: (i) => i.default_unit || '—' },
-    { key: 'creator', label: 'Ajouté par', render: (i) => i.creator || '—' },
+    { key: 'name', label: 'Nom', render: (i) => <span className="font-medium">{majuscule(i.name)}</span> },
+    { key: 'default_unit', label: 'Unité', render: (i) => nomUnite(i.default_unit) || '—' },
+    { key: 'creator', label: 'Ajouté par', render: (i) => majuscule(i.creator) || '—' },
   ];
 
   function renderActions(i) {
@@ -124,7 +126,7 @@ export default function Ingredients() {
             </div>
             <div className="grid gap-2 sm:w-40">
               <Label htmlFor="unit">Unité (facultatif)</Label>
-              <Input id="unit" placeholder="g, ml, pièce..." value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={20} />
+              <UniteInput id="unit" placeholder="Grammes, pièces..." value={unit} onChange={(e) => setUnit(e.target.value)} />
             </div>
             <Button type="submit" disabled={adding}>
               <Plus /> {adding ? 'Ajout...' : 'Ajouter'}
@@ -166,7 +168,7 @@ export default function Ingredients() {
 
       <ConfirmModal
         open={aSupprimer !== null}
-        message={`Supprimer « ${aSupprimer?.name} » du catalogue ?`}
+        message={`Supprimer « ${majuscule(aSupprimer?.name)} » du catalogue ?`}
         onConfirm={confirmerSuppression}
         onCancel={() => setASupprimer(null)}
         loading={deleting}

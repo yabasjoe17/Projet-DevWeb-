@@ -9,6 +9,7 @@ import RecipeImage from '../components/RecipeImage.jsx';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { majuscule } from '@/lib/format';
 
 // Onglets de la page : chacun correspond au paramètre ?scope= de l'API
 const ONGLETS = [
@@ -66,12 +67,12 @@ export default function Recipes() {
       render: (r) => (
         <Link to={`/recipes/${r.id}`} className="flex items-center gap-3 font-medium hover:underline">
           <RecipeImage src={r.image_url} alt="" className="size-10 shrink-0" />
-          {r.title}
+          {majuscule(r.title)}
         </Link>
       ),
     },
     // L'auteur ne sert à rien dans "Mes recettes" : c'est toujours moi
-    ...(scope === 'mine' ? [] : [{ key: 'author', label: 'Auteur' }]),
+    ...(scope === 'mine' ? [] : [{ key: 'author', label: 'Auteur', render: (r) => majuscule(r.author) }]),
     { key: 'prep_time', label: 'Préparation', render: (r) => (r.prep_time != null ? `${r.prep_time} min` : '—') },
     { key: 'servings', label: 'Personnes', render: (r) => r.servings ?? '—' },
     {
@@ -150,7 +151,7 @@ export default function Recipes() {
 
       <ConfirmModal
         open={aSupprimer !== null}
-        message={`Supprimer la recette « ${aSupprimer?.title} » ? Cette action est définitive.`}
+        message={`Supprimer la recette « ${majuscule(aSupprimer?.title)} » ? Cette action est définitive.`}
         onConfirm={confirmerSuppression}
         onCancel={() => setASupprimer(null)}
         loading={deleting}

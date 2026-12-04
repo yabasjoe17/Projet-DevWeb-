@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import UniteInput from '../components/UniteInput.jsx';
+import { formatUnite } from '@/lib/format';
 
 const FORMULAIRE_VIDE = {
   title: '',
@@ -86,7 +88,7 @@ export default function RecipeForm() {
             nouvelleLigne({
               ingredient: { id: i.ingredient_id, name: i.name, default_unit: null },
               quantity: String(i.quantity),
-              unit: i.unit ?? '',
+              unit: formatUnite(i.unit, i.quantity),
             })
           )
         );
@@ -115,7 +117,7 @@ export default function RecipeForm() {
     // On propose l'unité habituelle de l'ingrédient si l'utilisateur n'en a pas mis
     changerLigne(ligne.key, {
       ingredient,
-      unit: ligne.unit || ingredient.default_unit || '',
+      unit: ligne.unit || formatUnite(ingredient.default_unit, 2),
     });
   }
 
@@ -326,11 +328,10 @@ export default function RecipeForm() {
                 onChange={(e) => changerLigne(l.key, { quantity: e.target.value })}
                 aria-invalid={invalides[`quantity-${l.key}`] || undefined}
               />
-              <Input
+              <UniteInput
                 placeholder="Unité"
                 aria-label={`Unité ligne ${i + 1}`}
                 value={l.unit}
-                maxLength={20}
                 onChange={(e) => changerLigne(l.key, { unit: e.target.value })}
               />
               <Button

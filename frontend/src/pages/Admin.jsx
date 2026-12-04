@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
+import { majuscule } from '@/lib/format';
 
 const CARTES = [
   { key: 'users', label: 'Utilisateurs', icon: Users },
@@ -86,7 +87,7 @@ export default function Admin() {
       label: 'Pseudo',
       render: (u) => (
         <span className="font-medium">
-          {u.username} {u.id === user.id && <Badge variant="outline">vous</Badge>}
+          {majuscule(u.username)} {u.id === user.id && <Badge variant="outline">vous</Badge>}
         </span>
       ),
     },
@@ -175,7 +176,7 @@ export default function Admin() {
       <ConfirmModal
         open={aSupprimer !== null}
         title="Supprimer ce compte ?"
-        message={`Le compte « ${aSupprimer?.username} » sera supprimé, avec ses recettes et ses listes de courses.`}
+        message={`Le compte « ${majuscule(aSupprimer?.username)} » sera supprimé, avec ses recettes et ses listes de courses.`}
         confirmLabel="Supprimer le compte"
         onConfirm={confirmerSuppression}
         onCancel={() => setASupprimer(null)}

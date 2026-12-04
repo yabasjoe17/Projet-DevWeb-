@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { apiFetch } from '../api/client.js';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { majuscule, nomUnite } from '@/lib/format';
 
 // Champ pour choisir un ingrédient du catalogue : on tape quelques lettres,
 // la liste se remplit depuis l'API (/ingredients?search=...).
@@ -152,8 +153,8 @@ export default function IngredientPicker({ value, onChange, invalid, id }) {
                 i === active && 'bg-accent text-accent-foreground'
               )}
             >
-              <span>{o.name}</span>
-              {o.default_unit && <span className="text-muted-foreground">{o.default_unit}</span>}
+              <span>{majuscule(o.name)}</span>
+              {o.default_unit && <span className="text-muted-foreground">{nomUnite(o.default_unit)}</span>}
             </li>
           ))}
           {peutCreer && (

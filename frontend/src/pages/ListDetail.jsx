@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import UniteInput from '../components/UniteInput.jsx';
+import { formatUnite, majuscule } from '@/lib/format';
 
 // Page « Détail d'une liste » : articles cochables, ajout depuis le catalogue, suppression.
 // Si la liste n'existe pas ou n'est pas à nous, l'API répond 404 -> « Liste introuvable ».
@@ -127,7 +129,7 @@ export default function ListDetail() {
     <div className="space-y-6">
       <div className="space-y-2">
         {retour}
-        <h1 className="text-3xl font-extrabold tracking-tight">{list.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{majuscule(list.name)}</h1>
         <p className="text-muted-foreground">
           {list.items.length === 0
             ? 'Aucun article pour le moment.'
@@ -158,14 +160,13 @@ export default function ListDetail() {
                 required
               />
             </div>
-            <div className="grid gap-2 sm:w-28">
+            <div className="grid gap-2 sm:w-40">
               <Label htmlFor="item-unit">Unité</Label>
-              <Input
+              <UniteInput
                 id="item-unit"
-                placeholder={ingredient?.default_unit || 'g, ml...'}
+                placeholder={formatUnite(ingredient?.default_unit, 2) || 'grammes, pièces...'}
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                maxLength={20}
               />
             </div>
             <Button type="submit" disabled={adding}>
@@ -197,13 +198,13 @@ export default function ListDetail() {
                 className="size-4 cursor-pointer accent-primary"
                 checked={item.is_checked}
                 onChange={() => toggle(item)}
-                aria-label={`Cocher ${item.ingredient_name}`}
+                aria-label={`Cocher ${majuscule(item.ingredient_name)}`}
               />
               <span className={cn('flex-1', item.is_checked && 'text-muted-foreground line-through')}>
-                {item.ingredient_name}
+                {majuscule(item.ingredient_name)}
               </span>
               <span className={cn('text-sm', item.is_checked ? 'text-muted-foreground' : '')}>
-                {item.quantity} {item.unit}
+                {item.quantity.toLocaleString('fr-FR')} {formatUnite(item.unit, item.quantity)}
               </span>
               <Button
                 variant="ghost"

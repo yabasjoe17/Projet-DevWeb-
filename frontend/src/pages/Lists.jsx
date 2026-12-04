@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { majuscule } from '@/lib/format';
 
 // Page « Mes listes » : les listes de courses de l'utilisateur connecté.
 // L'API ne renvoie que ses propres listes (GET /api/lists).
@@ -73,7 +74,7 @@ export default function Lists() {
       label: 'Nom',
       render: (l) => (
         <Link to={`/lists/${l.id}`} className="font-medium hover:underline">
-          {l.name}
+          {majuscule(l.name)}
         </Link>
       ),
     },
@@ -156,7 +157,7 @@ export default function Lists() {
 
       <ConfirmModal
         open={aSupprimer !== null}
-        message={`Supprimer la liste « ${aSupprimer?.name} » et tous ses articles ?`}
+        message={`Supprimer la liste « ${majuscule(aSupprimer?.name)} » et tous ses articles ?`}
         onConfirm={confirmerSuppression}
         onCancel={() => setASupprimer(null)}
         loading={deleting}
