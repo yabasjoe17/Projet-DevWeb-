@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { majuscule } from '@/lib/format';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,7 +92,7 @@ export default function Navbar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuLabel className="flex items-center justify-between gap-2">
-                  <span className="truncate">{user.username}</span>
+                  <span className="truncate">{majuscule(user.username)}</span>
                   {user.role === 'admin' && <Badge variant="secondary">admin</Badge>}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />

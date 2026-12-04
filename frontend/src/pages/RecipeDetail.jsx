@@ -9,18 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatUnite, majuscule } from '@/lib/format';
 
 // Affiche une quantité sans décimales inutiles : 250 et pas 250.0, 0.5 reste 0.5
 function formatQuantite(q) {
   return Number.isInteger(q) ? q : q.toLocaleString('fr-FR');
 }
 
-// Met l'unité au pluriel quand c'est un mot (2 gousses, 3 pièces) ; g, ml... ne changent pas
-const UNITES_MOTS = ['pièce', 'gousse', 'branche', 'tranche', 'feuille', 'pincée', 'cuillère', 'sachet', 'boîte'];
-function formatUnite(unite, q) {
-  if (!unite) return '';
-  return q > 1 && UNITES_MOTS.includes(unite) ? `${unite}s` : unite;
-}
 
 export default function RecipeDetail() {
   const { id } = useParams();
@@ -139,13 +134,13 @@ export default function RecipeDetail() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-extrabold tracking-tight">{recipe.title}</h1>
+            <h1 className="text-4xl font-extrabold tracking-tight">{majuscule(recipe.title)}</h1>
             <Badge variant={recipe.is_public ? 'secondary' : 'outline'}>
               {recipe.is_public ? 'Publique' : 'Privée'}
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Par {estAuteur ? 'toi' : recipe.author}
+            Par {estAuteur ? 'toi' : majuscule(recipe.author)}
           </p>
         </div>
 
@@ -202,7 +197,7 @@ export default function RecipeDetail() {
               <ul className="space-y-2 text-sm">
                 {recipe.ingredients.map((i) => (
                   <li key={i.ingredient_id} className="flex justify-between gap-4">
-                    <span>{i.name}</span>
+                    <span>{majuscule(i.name)}</span>
                     <span className="text-muted-foreground">
                       {formatQuantite(i.quantity)} {formatUnite(i.unit, i.quantity)}
                     </span>
@@ -226,7 +221,7 @@ export default function RecipeDetail() {
 
       <ConfirmModal
         open={confirmOpen}
-        message={`Supprimer la recette « ${recipe.title} » ? Cette action est définitive.`}
+        message={`Supprimer la recette « ${majuscule(recipe.title)} » ? Cette action est définitive.`}
         onConfirm={confirmerSuppression}
         onCancel={() => setConfirmOpen(false)}
         loading={deleting}

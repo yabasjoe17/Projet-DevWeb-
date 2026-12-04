@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ChefHat, Clock, Globe, ShoppingCart, Sparkles, TrendingUp, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { majuscule } from '@/lib/format';
 
 // « il y a 5 min », « il y a 2 j »... (les dates de SQLite sont en UTC)
 function ilYa(dateSql) {
@@ -84,7 +85,7 @@ export default function ActiviteAdmin({ activity, totalRecettes, moi }) {
               ))}
             </div>
             <p className="ml-3 truncate text-sm text-background/70">
-              {a.online.map((u) => (u.id === moi ? 'toi' : u.username)).join(', ')}
+              {a.online.map((u) => (u.id === moi ? 'toi' : majuscule(u.username))).join(', ')}
             </p>
           </div>
         </div>
@@ -99,9 +100,9 @@ export default function ActiviteAdmin({ activity, totalRecettes, moi }) {
                   <ChefHat className="size-4" />
                 </span>
                 <p className="min-w-0 flex-1 truncate text-sm">
-                  <span className="font-bold">{r.author}</span> a publié{' '}
+                  <span className="font-bold">{majuscule(r.author)}</span> a publié{' '}
                   <Link to={`/recipes/${r.id}`} className="font-semibold hover:underline">
-                    {r.title}
+                    {majuscule(r.title)}
                   </Link>
                   {!r.is_public && <span className="text-muted-foreground"> (privée)</span>}
                 </p>
@@ -114,7 +115,7 @@ export default function ActiviteAdmin({ activity, totalRecettes, moi }) {
                   <UserPlus className="size-4" />
                 </span>
                 <p className="min-w-0 flex-1 truncate text-sm">
-                  <span className="font-bold">{u.username}</span> a rejoint Ma Cuisine
+                  <span className="font-bold">{majuscule(u.username)}</span> a rejoint Ma Cuisine
                 </p>
                 <span className="shrink-0 text-xs text-muted-foreground">{ilYa(u.created_at)}</span>
               </li>
@@ -133,13 +134,13 @@ export default function ActiviteAdmin({ activity, totalRecettes, moi }) {
         <Info
           icon={ChefHat}
           titre="Chef le plus actif"
-          valeur={a.topCook ? a.topCook.username : '—'}
+          valeur={a.topCook ? majuscule(a.topCook.username) : '—'}
           detail={a.topCook && `${a.topCook.recipes} recette${a.topCook.recipes > 1 ? 's' : ''}`}
         />
         <Info
           icon={Sparkles}
           titre="Ingrédient star"
-          valeur={a.topIngredient ? a.topIngredient.name : '—'}
+          valeur={a.topIngredient ? majuscule(a.topIngredient.name) : '—'}
           detail={a.topIngredient && `dans ${a.topIngredient.recipes} recette${a.topIngredient.recipes > 1 ? 's' : ''}`}
         />
         <Info
