@@ -135,7 +135,8 @@ export default function ListDetail() {
         </p>
       </div>
 
-      <Card>
+      {/* overflow-visible : sinon la carte coupe la liste déroulante des ingrédients */}
+      <Card className="overflow-visible">
         <CardHeader>
           <CardTitle>Ajouter un article</CardTitle>
         </CardHeader>
