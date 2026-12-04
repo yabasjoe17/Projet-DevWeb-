@@ -37,7 +37,7 @@ Résultat : **OK** ou **KO** avec la date. Un KO = une issue GitHub assignée à
 | T18 | `PUT /api/recipes/:id` avec `"user_id": <autre>` dans le body | Champ ignoré, propriétaire inchangé | William | |
 | T19 | Titre de recette `<script>alert(1)</script>` | Affiché comme du texte, pas d'alerte | William | |
 | T20 | Toutes les routes appelées sans token | 401 partout sauf health, register, login | Joe (listes), Mathis (ingrédients, admin), William (recettes) | Listes : **OK** 04/12 (9/9) · Ingrédients, admin : **OK** 04/12 (7/7) · Recettes : |
-| T21 | UI : William tape `/admin` dans l'URL ; puis appelle `/api/admin/users` avec son token | Redirigé ; 403 | Mathis | **OK** 04/12 (API : 403 · UI : redirigé vers /recipes) |
+| T21 | UI : William tape `/admin` dans l'URL ; puis appelle `/api/admin/users` avec son token | Redirigé ; 403 | Mathis | **OK** 04/12 (API : 403 · UI : redirigé vers /recipes ; depuis la PR #21, redirigé vers l'accueil) |
 | T22 | Joe (admin) supprime son propre compte | 400 | Mathis | **OK** 04/12 (2/2) |
 | T23 | Supprimer un ingrédient utilisé dans une recette | 409 avec un message lisible | Mathis | **OK** 04/12 (1/1) |
 | T24 | Deux navigateurs, William et Mathis en même temps, chacun crée une liste et une recette | Aucune fuite de l'un vers l'autre | Joe | **OK** 04/12 |
@@ -138,6 +138,28 @@ Script : `backend/tests/tests-croises-mathis.mjs` (API lancée, base remise à z
 | T22 | Joe (admin) supprime son propre compte | 400 | 400 |
 | T22 | Le compte admin existe toujours | oui | oui |
 | T23 | Joe (admin) supprime « Farine » (utilisée dans des recettes) | 409 + message | 409, « Ingrédient utilisé dans une recette ou une liste de courses » |
+
+## Tests de sécurité de Joe (04/12)
+
+Script : `backend/tests/tests-securite-joe.mjs` (base remise à zéro avec `npm run db:seed`, API **qu'on vient de démarrer**, puis `node tests/tests-securite-joe.mjs` dans `backend/`). **14/14 OK.** Le script de Mathis passe toujours (23/23) avec les limites en place.
+
+| # | Action | Attendu | Obtenu |
+|---|---|---|---|
+| S1 | 12 connexions réussies de suite | 200 à chaque fois (les réussites ne comptent pas) | 200 |
+| S2 | Login avec un email inconnu, puis avec un email connu et un mauvais mot de passe | temps de réponse proches | 57 ms et 57 ms |
+| S3 | 10 mots de passe faux | 401 | 401 |
+| S3 | 11e essai | 429 « Trop de tentatives de connexion. Réessaie dans 15 minutes. » | 429, même message |
+| S3 | En-tête `RateLimit` dans la réponse | présent | présent |
+| S3 | Bon mot de passe pendant le blocage | 429 | 429 |
+| S3 | William, déjà connecté, continue à utiliser le site | 200 | 200 |
+| S4 | 10 inscriptions | 400 (corps invalide : aucun compte créé) | 400 |
+| S4 | 11e inscription dans l'heure | 429 | 429 |
+| S5 | Token signé avec un autre secret, avec l'id de Joe (admin) | 401 | 401 |
+| S5 | Token `alg: none` sans signature | 401 | 401 |
+| S5 | Token de William modifié pour prendre l'id de Joe | 401 | 401 |
+| S6 | Requêtes en rafale sur l'API | 429 une fois les 300 requêtes de la minute utilisées | 429 pile à la limite |
+
+Vérifié aussi à la main : le backend refuse de démarrer avec `JWT_SECRET=court` ou avec la valeur de `.env.example` (« JWT_SECRET trop faible »).
 
 ## Test d'installation (samedi, Joe)
 

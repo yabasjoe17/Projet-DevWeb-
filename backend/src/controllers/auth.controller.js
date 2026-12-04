@@ -23,17 +23,19 @@ export async function register(req, res) {
   });
 }
 
+// Hash d'un mot de passe bidon : si l'email n'existe pas, on fait quand même
+// une vérification bcrypt, pour que la réponse prenne le même temps.
+// Sinon, en mesurant le temps de réponse, on saurait quels emails ont un compte.
+const HASH_BIDON = bcrypt.hashSync('mot-de-passe-bidon', 10);
+
 export async function login(req, res) {
   const email = req.body.email.toLowerCase();
   const { password, remember } = req.body;
   const user = db
     .prepare('SELECT id, username, email, role, password_hash FROM users WHERE email = ?')
     .get(email);
-  if (!user) {
-    return res.status(401).json({ error: 'Identifiants invalides' });
-  }
-  const motDePasseOk = await bcrypt.compare(password, user.password_hash);
-  if (!motDePasseOk) {
+  const motDePasseOk = await bcrypt.compare(password, user ? user.password_hash : HASH_BIDON);
+  if (!user || !motDePasseOk) {
     return res.status(401).json({ error: 'Identifiants invalides' });
   }
   const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
