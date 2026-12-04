@@ -9,6 +9,7 @@ import RecipeForm from './pages/RecipeForm.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import AdminRoute from './components/AdminRoute.jsx';
 import Ingredients from './pages/Ingredients.jsx';
+import Admin from './pages/Admin.jsx';
 
 // Page temporaire : chaque membre remplacera la sienne par la vraie page
 function Placeholder({ title }) {
