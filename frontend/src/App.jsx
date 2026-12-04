@@ -37,7 +37,7 @@ export default function App() {
           <Route path="/ingredients" element={<ProtectedRoute><Ingredients /></ProtectedRoute>} />
           <Route path="/lists" element={<ProtectedRoute><Placeholder title="Mes listes" /></ProtectedRoute>} />
           <Route path="/lists/:id" element={<ProtectedRoute><Placeholder title="Détail d'une liste" /></ProtectedRoute>} />
-          <Route path="/admin" element={<AdminRoute><Placeholder title="Administration" /></AdminRoute>} />
+          <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
           {/* Toute URL inconnue renvoie vers les recettes */}
           <Route path="*" element={<Navigate to="/recipes" />} />
         </Routes>
