@@ -11,6 +11,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import UniteInput from '../components/UniteInput.jsx';
 import { formatUnite, majuscule } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
+import EmptyState from '../components/EmptyState.jsx';
+import { SearchX, ShoppingBasket } from 'lucide-react';
 
 // Page « Détail d'une liste » : articles cochables, ajout depuis le catalogue, suppression.
 // Si la liste n'existe pas ou n'est pas à nous, l'API répond 404 -> « Liste introuvable ».
@@ -18,6 +21,7 @@ export default function ListDetail() {
   const { id } = useParams();
 
   const [list, setList] = useState(null);
+  useTitre(list ? majuscule(list.name) : 'Liste de courses');
   const [reload, setReload] = useState(0);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +52,7 @@ export default function ListDetail() {
     e.preventDefault();
     setFormError('');
     if (!ingredient) {
-      setFormError('Choisissez un ingrédient dans le catalogue');
+      setFormError('Choisis un ingrédient dans le catalogue');
       return;
     }
     setAdding(true);
@@ -104,10 +108,16 @@ export default function ListDetail() {
     return (
       <div className="space-y-4">
         {retour}
-        <Alert variant="destructive">
-          <AlertCircle />
-          <AlertDescription>Liste introuvable.</AlertDescription>
-        </Alert>
+        <EmptyState
+          icon={SearchX}
+          titre="Liste introuvable"
+          texte="Cette liste n'existe pas ou ne t'appartient pas."
+          action={
+            <Button variant="brand" asChild>
+              <Link to="/lists">Voir mes listes</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -169,7 +179,7 @@ export default function ListDetail() {
                 onChange={(e) => setUnit(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={adding}>
+            <Button type="submit" variant="brand" disabled={adding}>
               <Plus /> {adding ? 'Ajout...' : 'Ajouter'}
             </Button>
           </form>
@@ -189,13 +199,21 @@ export default function ListDetail() {
         </Alert>
       )}
 
+      {list.items.length === 0 && (
+        <EmptyState
+          icon={ShoppingBasket}
+          titre="Cette liste est vide"
+          texte="Ajoute ton premier article avec le formulaire au-dessus."
+        />
+      )}
+
       {list.items.length > 0 && (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-[22px] border">
           {list.items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 px-4 py-3">
               <input
                 type="checkbox"
-                className="size-4 cursor-pointer accent-primary"
+                className="size-5 shrink-0 cursor-pointer accent-brand"
                 checked={item.is_checked}
                 onChange={() => toggle(item)}
                 aria-label={`Cocher ${majuscule(item.ingredient_name)}`}
@@ -210,7 +228,7 @@ export default function ListDetail() {
                 variant="ghost"
                 size="sm"
                 onClick={() => removeItem(item)}
-                aria-label={`Retirer ${item.ingredient_name}`}
+                aria-label={`Retirer ${majuscule(item.ingredient_name)}`}
               >
                 <Trash2 />
               </Button>

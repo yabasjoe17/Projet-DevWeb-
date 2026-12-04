@@ -10,12 +10,19 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { majuscule } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
 
 const CARTES = [
   { key: 'users', label: 'Utilisateurs', icon: Users },
   { key: 'recipes', label: 'Recettes', icon: BookOpen },
   { key: 'ingredients', label: 'Ingrédients', icon: Carrot },
   { key: 'lists', label: 'Listes de courses', icon: ListChecks },
+];
+
+// Rôles affichés en français
+const ROLES = [
+  { value: 'user', label: 'Utilisateur' },
+  { value: 'admin', label: 'Admin' },
 ];
 
 function formatDate(date) {
@@ -25,6 +32,7 @@ function formatDate(date) {
 export default function Admin() {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
+  useTitre('Administration');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -87,7 +95,7 @@ export default function Admin() {
       label: 'Pseudo',
       render: (u) => (
         <span className="font-medium">
-          {majuscule(u.username)} {u.id === user.id && <Badge variant="outline">vous</Badge>}
+          {majuscule(u.username)} {u.id === user.id && <Badge variant="outline">toi</Badge>}
         </span>
       ),
     },
@@ -97,17 +105,30 @@ export default function Admin() {
       label: 'Rôle',
       render: (u) =>
         u.id === user.id ? (
-          <Badge variant="secondary">{u.role}</Badge>
+          <Badge variant="secondary">{ROLES.find((r) => r.value === u.role)?.label}</Badge>
         ) : (
-          <select
-            aria-label={`Rôle de ${u.username}`}
-            value={u.role}
-            onChange={(e) => changerRole(u, e.target.value)}
-            className="h-8 rounded-md border bg-background px-2 text-sm"
-          >
-            <option value="user">user</option>
-            <option value="admin">admin</option>
-          </select>
+          // Interrupteur en pilules : Utilisateur / Admin
+          <div role="radiogroup" aria-label={`Rôle de ${majuscule(u.username)}`} className="inline-flex rounded-full bg-muted p-0.5">
+            {ROLES.map((r) => (
+              <button
+                key={r.value}
+                type="button"
+                role="radio"
+                aria-checked={u.role === r.value}
+                onClick={() => u.role !== r.value && changerRole(u, r.value)}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                  u.role === r.value
+                    ? r.value === 'admin'
+                      ? 'bg-brand text-brand-foreground shadow-sm'
+                      : 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
         ),
     },
     { key: 'created_at', label: 'Inscrit le', render: (u) => formatDate(u.created_at) },

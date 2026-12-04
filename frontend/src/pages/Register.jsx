@@ -8,11 +8,13 @@ import PasswordInput from '../components/PasswordInput.jsx';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTitre } from '@/lib/useTitre';
 
 export default function Register() {
   const { user, register } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
+  useTitre('Inscription');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');

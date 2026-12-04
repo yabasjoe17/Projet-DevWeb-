@@ -13,6 +13,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import UniteInput from '../components/UniteInput.jsx';
 import { formatUnite } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
+import EmptyState from '../components/EmptyState.jsx';
+import { SearchX } from 'lucide-react';
 
 const FORMULAIRE_VIDE = {
   title: '',
@@ -32,6 +35,7 @@ export default function RecipeForm() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(FORMULAIRE_VIDE);
+  useTitre(modeEdition ? 'Modifier la recette' : 'Nouvelle recette');
   const [lignes, setLignes] = useState([]);
   const [loading, setLoading] = useState(modeEdition);
   const [notFound, setNotFound] = useState(false);
@@ -206,8 +210,16 @@ export default function RecipeForm() {
             <ArrowLeft /> Retour aux recettes
           </Link>
         </Button>
-        <h1 className="text-3xl font-extrabold tracking-tight">Recette introuvable</h1>
-        <p className="text-muted-foreground">Cette recette n'existe pas ou tu n'en es pas l'auteur.</p>
+        <EmptyState
+          icon={SearchX}
+          titre="Recette introuvable"
+          texte="Cette recette n'existe pas ou tu n'en es pas l'auteur."
+          action={
+            <Button variant="brand" asChild>
+              <Link to="/recipes">Voir mes recettes</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -289,13 +301,13 @@ export default function RecipeForm() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
               name="is_public"
               checked={form.is_public}
               onChange={changerChamp}
-              className="size-4 accent-primary"
+              className="size-4 cursor-pointer accent-brand"
             />
             Recette publique (visible par tous les utilisateurs)
           </label>
@@ -375,10 +387,10 @@ export default function RecipeForm() {
       </Card>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" asChild>
+        <Button type="button" variant="outline" size="lg" asChild>
           <Link to={annulerVers}>Annuler</Link>
         </Button>
-        <Button type="submit" disabled={sending}>
+        <Button type="submit" variant="brand" size="lg" disabled={sending}>
           {sending ? 'Enregistrement...' : modeEdition ? 'Enregistrer' : 'Créer la recette'}
         </Button>
       </div>

@@ -70,7 +70,7 @@ export function deleteIngredient(req, res) {
   }
   // Le catalogue est public : on peut répondre 403 (et pas 404) à quelqu'un qui n'est pas le créateur
   if (ingredient.created_by !== req.user.id && req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Vous ne pouvez supprimer que vos propres ingrédients' });
+    return res.status(403).json({ error: 'Tu ne peux supprimer que tes propres ingrédients' });
   }
   try {
     db.prepare('DELETE FROM ingredients WHERE id = ?').run(id);

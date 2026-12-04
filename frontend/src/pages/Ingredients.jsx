@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import UniteInput from '../components/UniteInput.jsx';
 import { majuscule, nomUnite } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
 
 const LIMIT = 10;
 
@@ -18,6 +19,7 @@ export default function Ingredients() {
   const { user } = useAuth();
 
   const [ingredients, setIngredients] = useState([]);
+  useTitre('Ingrédients');
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -128,7 +130,7 @@ export default function Ingredients() {
               <Label htmlFor="unit">Unité (facultatif)</Label>
               <UniteInput id="unit" placeholder="Grammes, pièces..." value={unit} onChange={(e) => setUnit(e.target.value)} />
             </div>
-            <Button type="submit" disabled={adding}>
+            <Button type="submit" variant="brand" disabled={adding}>
               <Plus /> {adding ? 'Ajout...' : 'Ajouter'}
             </Button>
           </form>

@@ -14,10 +14,13 @@ import {
 import { apiFetch } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import RecipeImage from '../components/RecipeImage.jsx';
+import RecipeCard from '../components/RecipeCard.jsx';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { majuscule } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
+import EmptyState from '../components/EmptyState.jsx';
 
 // Filtres de la grille de recettes
 const FILTRES = [
@@ -72,34 +75,6 @@ function Hero({ recette }) {
   );
 }
 
-function CarteRecette({ recette, estAMoi }) {
-  return (
-    <Link to={`/recipes/${recette.id}`} className="group block space-y-3">
-      <div className="relative overflow-hidden rounded-[22px]">
-        <RecipeImage
-          src={recette.image_url}
-          alt=""
-          className="h-52 w-full rounded-none transition-transform duration-500 group-hover:scale-105"
-        />
-        {recette.prep_time != null && (
-          <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-black shadow-sm">
-            <Clock className="size-3.5" /> {recette.prep_time} min
-          </span>
-        )}
-        {!recette.is_public && (
-          <span className="absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
-            Privée
-          </span>
-        )}
-      </div>
-      <div>
-        <h3 className="leading-snug font-bold group-hover:underline">{majuscule(recette.title)}</h3>
-        <p className="text-sm text-muted-foreground">{estAMoi ? 'Ma recette' : `par ${majuscule(recette.author)}`}</p>
-      </div>
-    </Link>
-  );
-}
-
 // Bloc compteur (Mes recettes, listes, ingrédients…)
 function Compteur({ to, icon: Icon, valeur, label, accent }) {
   return (
@@ -129,6 +104,7 @@ export default function Accueil() {
   const estAdmin = user.role === 'admin';
 
   const [mesRecettes, setMesRecettes] = useState([]);
+  useTitre('Accueil');
   const [publiques, setPubliques] = useState([]);
   const [listes, setListes] = useState([]);
   const [nbIngredients, setNbIngredients] = useState(null);
@@ -235,22 +211,25 @@ export default function Accueil() {
             </div>
 
             {grille.length === 0 ? (
-              <div className="rounded-[22px] border border-dashed p-10 text-center text-muted-foreground">
-                {filtre === 'miennes' ? (
-                  <>
-                    Tu n’as pas encore de recette.{' '}
-                    <Link to="/recipes/new" className="font-semibold text-brand hover:underline">
-                      Crée la première
-                    </Link>
-                  </>
-                ) : (
-                  'Aucune recette ici pour le moment.'
-                )}
-              </div>
+              filtre === 'miennes' ? (
+                <EmptyState
+                  icon={BookOpen}
+                  titre="Tu n'as pas encore de recette"
+                  action={
+                    <Button variant="brand" asChild>
+                      <Link to="/recipes/new">
+                        <Plus /> Créer ma première recette
+                      </Link>
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState icon={BookOpen} titre="Aucune recette ici pour le moment" />
+              )
             ) : (
               <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
                 {grille.map((r) => (
-                  <CarteRecette key={r.id} recette={r} estAMoi={r.user_id === user.id} />
+                  <RecipeCard key={r.id} recette={r} estAMoi={r.user_id === user.id} />
                 ))}
               </div>
             )}

@@ -8,12 +8,14 @@ import PasswordInput from '../components/PasswordInput.jsx';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTitre } from '@/lib/useTitre';
 
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   // « Se souvenir de moi » : on garde aussi l'email pour pré-remplir le champ la prochaine fois
   const [email, setEmail] = useState(() => localStorage.getItem('emailMemorise') ?? '');
+  useTitre('Connexion');
   const [remember, setRemember] = useState(() => localStorage.getItem('emailMemorise') !== null);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
