@@ -4,10 +4,11 @@ import { apiFetch } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import ActiviteAdmin from '../components/ActiviteAdmin.jsx';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 const CARTES = [
   { key: 'users', label: 'Utilisateurs', icon: Users },
@@ -35,6 +36,17 @@ export default function Admin() {
       .catch((err) => setError(err.message));
   }
 
+  // Les chiffres « en direct » se mettent à jour toutes les 30 secondes
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      apiFetch('/admin/stats')
+        .then(setStats)
+        .catch(() => {});
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     chargerStats();
     apiFetch('/admin/users')
@@ -48,6 +60,7 @@ export default function Admin() {
     try {
       const data = await apiFetch(`/admin/users/${cible.id}/role`, { method: 'PATCH', body: { role } });
       setUsers((liste) => liste.map((u) => (u.id === cible.id ? data.user : u)));
+      chargerStats();
     } catch (err) {
       setError(err.message);
     }
@@ -109,22 +122,38 @@ export default function Admin() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-extrabold tracking-tight">Administration</h1>
-
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {CARTES.map(({ key, label, icon: Icon }) => (
-          <Card key={key}>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-              <Icon className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-extrabold tracking-tight" data-stat={key}>{stats ? stats[key] : '…'}</p>
-            </CardContent>
-          </Card>
-        ))}
+    <div className="space-y-10">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">Administration</h1>
+        <p className="mt-1 text-muted-foreground">Ce qui se passe sur Ma Cuisine, et la gestion des comptes.</p>
       </div>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold tracking-tight">Le site en chiffres</h2>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {CARTES.map(({ key, label, icon: Icon }, i) => (
+            <div
+              key={key}
+              className={cn(
+                'flex flex-col justify-between gap-6 rounded-[22px] p-6',
+                i === 0 ? 'bg-brand text-brand-foreground' : 'bg-muted'
+              )}
+            >
+              <Icon className="size-5 opacity-80" />
+              <div>
+                <p className="text-4xl font-extrabold tracking-tight" data-stat={key}>
+                  {stats ? stats[key] : '…'}
+                </p>
+                <p className={cn('text-sm font-medium', i === 0 ? 'text-brand-foreground/85' : 'text-muted-foreground')}>
+                  {label}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {stats?.activity && <ActiviteAdmin activity={stats.activity} totalRecettes={stats.recipes} moi={user.id} />}
 
       {error && (
         <Alert variant="destructive">
@@ -133,15 +162,15 @@ export default function Admin() {
         </Alert>
       )}
 
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold">Utilisateurs</h2>
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold tracking-tight">Utilisateurs</h2>
         <DataTable
           columns={columns}
           data={users}
           renderActions={renderActions}
           emptyMessage={loading ? 'Chargement...' : 'Aucun utilisateur'}
         />
-      </div>
+      </section>
 
       <ConfirmModal
         open={aSupprimer !== null}

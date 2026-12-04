@@ -6,7 +6,6 @@ import {
   BookOpen,
   Carrot,
   Clock,
-  ListChecks,
   Plus,
   ShieldCheck,
   ShoppingBasket,
@@ -15,7 +14,6 @@ import {
 import { apiFetch } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import RecipeImage from '../components/RecipeImage.jsx';
-import ActiviteAdmin from '../components/ActiviteAdmin.jsx';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
@@ -133,7 +131,6 @@ export default function Accueil() {
   const [publiques, setPubliques] = useState([]);
   const [listes, setListes] = useState([]);
   const [nbIngredients, setNbIngredients] = useState(null);
-  const [stats, setStats] = useState(null);
   const [filtre, setFiltre] = useState('toutes');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -145,36 +142,21 @@ export default function Accueil() {
       apiFetch('/recipes?scope=public'),
       apiFetch('/lists'),
       apiFetch('/ingredients?limit=1'),
-      // Les chiffres du site entier : seulement pour un admin (403 sinon)
-      estAdmin ? apiFetch('/admin/stats') : Promise.resolve(null),
     ];
     Promise.all(appels)
-      .then(([mine, pub, lists, ingr, st]) => {
+      .then(([mine, pub, lists, ingr]) => {
         if (ignore) return;
         setMesRecettes(mine.data);
         setPubliques(pub.data);
         setListes(lists.lists);
         setNbIngredients(ingr.total);
-        setStats(st);
       })
       .catch((err) => !ignore && setError(err.message))
       .finally(() => !ignore && setLoading(false));
     return () => {
       ignore = true;
     };
-  }, [estAdmin]);
-
-  // Admin : les chiffres « en direct » se mettent à jour toutes les 30 secondes
-  useEffect(() => {
-    if (!estAdmin) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      apiFetch('/admin/stats')
-        .then(setStats)
-        .catch(() => {});
-    }, 30_000);
-    return () => clearInterval(timer);
-  }, [estAdmin]);
+  }, []);
 
   // Mes recettes + les recettes publiques des autres, sans doublon
   const toutes = [...mesRecettes, ...publiques.filter((p) => !mesRecettes.some((m) => m.id === p.id))];
@@ -196,7 +178,7 @@ export default function Accueil() {
             Bonjour {user.username} 👋
           </h1>
           <p className="mt-1 text-muted-foreground">
-            {estAdmin ? 'Voici ce qui se passe sur le site aujourd’hui.' : 'Qu’est-ce qu’on cuisine aujourd’hui ?'}
+            Qu’est-ce qu’on cuisine aujourd’hui ?
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -226,23 +208,6 @@ export default function Accueil() {
         <p className="text-muted-foreground">Chargement...</p>
       ) : (
         <>
-          {/* Admin : les chiffres du site en premier */}
-          {estAdmin && stats && (
-            <section className="space-y-4">
-              <h2 className="text-xl font-extrabold tracking-tight">Le site en chiffres</h2>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <Compteur to="/admin" icon={Users} valeur={stats.users} label="Utilisateurs" accent />
-                <Compteur to="/recipes?scope=all" icon={BookOpen} valeur={stats.recipes} label="Recettes au total" />
-                <Compteur to="/ingredients" icon={Carrot} valeur={stats.ingredients} label="Ingrédients" />
-                <Compteur to="/lists" icon={ListChecks} valeur={stats.lists} label="Listes de courses" />
-              </div>
-            </section>
-          )}
-
-          {estAdmin && stats?.activity && (
-            <ActiviteAdmin activity={stats.activity} totalRecettes={stats.recipes} moi={user.id} />
-          )}
-
           {duJour && <Hero recette={duJour} />}
 
           <section className="space-y-5">
