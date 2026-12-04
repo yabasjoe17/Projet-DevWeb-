@@ -21,7 +21,7 @@ export function changeRole(req, res) {
   const id = idValide(req.params.id);
   // Un admin ne change pas son propre rôle : il pourrait perdre l'accès à l'administration
   if (id === req.user.id) {
-    return res.status(400).json({ error: 'Vous ne pouvez pas changer votre propre rôle' });
+    return res.status(400).json({ error: 'Tu ne peux pas changer ton propre rôle' });
   }
   const resultat = id
     ? db.prepare('UPDATE users SET role = ? WHERE id = ?').run(req.body.role, id)
@@ -37,7 +37,7 @@ export function changeRole(req, res) {
 export function deleteUser(req, res) {
   const id = idValide(req.params.id);
   if (id === req.user.id) {
-    return res.status(400).json({ error: 'Vous ne pouvez pas supprimer votre propre compte' });
+    return res.status(400).json({ error: 'Tu ne peux pas supprimer ton propre compte' });
   }
   // ON DELETE CASCADE : ses recettes et ses listes partent avec lui ;
   // ses ingrédients restent (created_by passe à NULL)

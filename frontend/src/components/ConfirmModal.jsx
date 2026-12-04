@@ -1,7 +1,7 @@
 import { AlertDialog } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 
-// Fenêtre « Êtes-vous sûr ? » réutilisée pour toutes les suppressions.
+// Fenêtre « Tu es sûr ? » réutilisée pour toutes les suppressions.
 // Radix gère l'accessibilité : focus piégé dans la fenêtre, Échap = Annuler.
 //
 // Exemple d'utilisation dans une page :
@@ -17,7 +17,7 @@ export default function ConfirmModal({
   message,
   onConfirm,
   onCancel,
-  title = 'Êtes-vous sûr ?',
+  title = 'Tu es sûr ?',
   confirmLabel = 'Supprimer',
   loading = false, // true pendant l'appel à l'API : boutons désactivés (pas de double clic)
 }) {

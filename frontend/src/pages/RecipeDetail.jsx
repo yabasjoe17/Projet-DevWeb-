@@ -10,6 +10,9 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatUnite, majuscule } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
+import EmptyState from '../components/EmptyState.jsx';
+import { SearchX } from 'lucide-react';
 
 // Affiche une quantité sans décimales inutiles : 250 et pas 250.0, 0.5 reste 0.5
 function formatQuantite(q) {
@@ -24,6 +27,7 @@ export default function RecipeDetail() {
   const location = useLocation();
 
   const [recipe, setRecipe] = useState(null);
+  useTitre(recipe ? majuscule(recipe.title) : 'Recette');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notFound, setNotFound] = useState(false);
@@ -97,8 +101,16 @@ export default function RecipeDetail() {
     return (
       <div className="space-y-4">
         {retour}
-        <h1 className="text-3xl font-extrabold tracking-tight">Recette introuvable</h1>
-        <p className="text-muted-foreground">Cette recette n'existe pas ou n'est pas publique.</p>
+        <EmptyState
+          icon={SearchX}
+          titre="Recette introuvable"
+          texte="Cette recette n'existe pas, a été supprimée ou n'est pas publique."
+          action={
+            <Button variant="brand" asChild>
+              <Link to="/recipes">Voir les recettes</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }

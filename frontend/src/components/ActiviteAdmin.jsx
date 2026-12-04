@@ -55,9 +55,9 @@ export default function ActiviteAdmin({ activity, totalRecettes, moi }) {
     <section className="space-y-4">
       <h2 className="text-xl font-extrabold tracking-tight">En direct</h2>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Qui est sur le site */}
-        <div className="flex flex-col justify-between gap-6 rounded-[22px] bg-foreground p-6 text-background">
+        <div className="flex min-w-0 flex-col justify-between gap-6 rounded-[22px] bg-foreground p-6 text-background">
           <div className="flex items-center gap-2 text-sm font-semibold text-background/70">
             <span className="relative flex size-2.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -91,7 +91,7 @@ export default function ActiviteAdmin({ activity, totalRecettes, moi }) {
         </div>
 
         {/* Dernières inscriptions et recettes */}
-        <div className="space-y-3 rounded-[22px] border p-6 lg:col-span-2">
+        <div className="min-w-0 space-y-3 rounded-[22px] border p-6 lg:col-span-2">
           <p className="text-sm font-semibold text-muted-foreground">Dernières nouveautés</p>
           <ul className="divide-y">
             {a.latestRecipes.map((r) => (

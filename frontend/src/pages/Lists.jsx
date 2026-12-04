@@ -10,6 +10,9 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { majuscule } from '@/lib/format';
+import { useTitre } from '@/lib/useTitre';
+import EmptyState from '../components/EmptyState.jsx';
+import { ShoppingBasket } from 'lucide-react';
 
 // Page « Mes listes » : les listes de courses de l'utilisateur connecté.
 // L'API ne renvoie que ses propres listes (GET /api/lists).
@@ -17,6 +20,7 @@ export default function Lists() {
   const navigate = useNavigate();
 
   const [lists, setLists] = useState([]);
+  useTitre('Mes listes');
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -108,7 +112,7 @@ export default function Lists() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight">Mes listes de courses</h1>
-        <p className="mt-1 text-muted-foreground">Vos listes sont privées : vous seul pouvez les voir.</p>
+        <p className="mt-1 text-muted-foreground">Tes listes sont privées : toi seul peux les voir.</p>
       </div>
 
       <Card>
@@ -128,7 +132,7 @@ export default function Lists() {
                 required
               />
             </div>
-            <Button type="submit" disabled={adding}>
+            <Button type="submit" variant="brand" disabled={adding}>
               <Plus /> {adding ? 'Création...' : 'Créer'}
             </Button>
           </form>
@@ -148,12 +152,22 @@ export default function Lists() {
         </Alert>
       )}
 
-      <DataTable
-        columns={columns}
-        data={lists}
-        renderActions={renderActions}
-        emptyMessage={loading ? 'Chargement...' : "Vous n'avez pas encore de liste"}
-      />
+      {loading ? (
+        <p className="text-muted-foreground">Chargement...</p>
+      ) : lists.length === 0 ? (
+        <EmptyState
+          icon={ShoppingBasket}
+          titre="Tu n'as pas encore de liste"
+          texte="Crée une liste pour préparer tes courses et cocher les articles au fur et à mesure."
+          action={
+            <Button variant="brand" onClick={() => document.getElementById('list-name')?.focus()}>
+              <Plus /> Créer ma première liste
+            </Button>
+          }
+        />
+      ) : (
+        <DataTable columns={columns} data={lists} renderActions={renderActions} emptyMessage="Aucune liste trouvée" />
+      )}
 
       <ConfirmModal
         open={aSupprimer !== null}
