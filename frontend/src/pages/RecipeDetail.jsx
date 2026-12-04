@@ -102,7 +102,7 @@ export default function RecipeDetail() {
     return (
       <div className="space-y-4">
         {retour}
-        <h1 className="text-2xl font-semibold tracking-tight">Recette introuvable</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Recette introuvable</h1>
         <p className="text-muted-foreground">Cette recette n'existe pas ou n'est pas publique.</p>
       </div>
     );
@@ -139,7 +139,7 @@ export default function RecipeDetail() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight">{recipe.title}</h1>
+            <h1 className="text-4xl font-extrabold tracking-tight">{recipe.title}</h1>
             <Badge variant={recipe.is_public ? 'secondary' : 'outline'}>
               {recipe.is_public ? 'Publique' : 'Privée'}
             </Badge>

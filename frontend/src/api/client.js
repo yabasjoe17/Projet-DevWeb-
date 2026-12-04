@@ -1,13 +1,30 @@
 // Fonction commune pour appeler l'API : toutes les pages passent par ici.
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
+// Le token est gardé :
+//  - dans localStorage si « Se souvenir de moi » est coché (reste après fermeture du navigateur)
+//  - dans sessionStorage sinon (effacé quand on ferme l'onglet)
+export function getToken() {
+  return localStorage.getItem('token') ?? sessionStorage.getItem('token');
+}
+
+export function saveToken(token, remember) {
+  clearToken();
+  (remember ? localStorage : sessionStorage).setItem('token', token);
+}
+
+export function clearToken() {
+  localStorage.removeItem('token');
+  sessionStorage.removeItem('token');
+}
+
 // Exemple : apiFetch('/recipes?scope=mine')
 //           apiFetch('/lists', { method: 'POST', body: { name: 'Courses' } })
 export async function apiFetch(path, options = {}) {
   const headers = { 'Content-Type': 'application/json' };
 
   // Si l'utilisateur est connecté, on ajoute son token
-  const token = localStorage.getItem('token');
+  const token = getToken();
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }

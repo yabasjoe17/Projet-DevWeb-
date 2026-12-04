@@ -106,7 +106,7 @@ export default function Lists() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Mes listes de courses</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Mes listes de courses</h1>
         <p className="mt-1 text-muted-foreground">Vos listes sont privées : vous seul pouvez les voir.</p>
       </div>
 

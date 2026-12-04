@@ -106,7 +106,7 @@ export default function Ingredients() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Ingrédients</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Ingrédients</h1>
         <p className="mt-1 text-muted-foreground">
           Catalogue commun : tout le monde peut l'utiliser dans ses recettes et ses listes.
         </p>

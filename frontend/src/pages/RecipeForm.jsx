@@ -204,7 +204,7 @@ export default function RecipeForm() {
             <ArrowLeft /> Retour aux recettes
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">Recette introuvable</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Recette introuvable</h1>
         <p className="text-muted-foreground">Cette recette n'existe pas ou tu n'en es pas l'auteur.</p>
       </div>
     );
@@ -218,7 +218,7 @@ export default function RecipeForm() {
             <ArrowLeft /> Annuler
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-3xl font-extrabold tracking-tight">
           {modeEdition ? 'Modifier la recette' : 'Nouvelle recette'}
         </h1>
       </div>

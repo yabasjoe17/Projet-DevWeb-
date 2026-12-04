@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,19 +29,19 @@ export default function Register() {
     setSending(true);
     try {
       await register(username, email, password);
-      navigate('/recipes');
+      navigate('/');
     } catch (err) {
       setError(err.message);
     }
     setSending(false);
   }
 
-  if (user) return <Navigate to="/recipes" />;
+  if (user) return <Navigate to="/" />;
 
   return (
-    <Card className="mx-auto mt-10 w-full max-w-sm">
+    <Card className="mx-auto mt-6 w-full max-w-md rounded-[28px] p-2 shadow-sm sm:mt-12">
       <CardHeader>
-        <CardTitle className="text-xl">Inscription</CardTitle>
+        <CardTitle className="text-3xl font-extrabold tracking-tight">Inscription</CardTitle>
         <CardDescription>Crée ton compte pour enregistrer tes recettes.</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
@@ -61,16 +62,16 @@ export default function Register() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Mot de passe</Label>
-            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+            <PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
             <p className="text-xs text-muted-foreground">8 caractères minimum.</p>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="confirm">Confirmer le mot de passe</Label>
-            <Input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+            <PasswordInput id="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
           </div>
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={sending}>
+          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={sending}>
             {sending ? 'Création...' : 'Créer mon compte'}
           </Button>
           <p className="text-sm text-muted-foreground">

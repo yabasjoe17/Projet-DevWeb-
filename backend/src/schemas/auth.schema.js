@@ -21,4 +21,6 @@ export const loginSchema = z.object({
     .string({ error: 'Le mot de passe est obligatoire' })
     .min(1, 'Le mot de passe est obligatoire')
     .max(72, 'Mot de passe trop long'),
+  // « Se souvenir de moi » : session de 30 jours au lieu de 24 h
+  remember: z.boolean({ error: 'remember doit être vrai ou faux' }).optional(),
 });
