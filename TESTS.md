@@ -28,18 +28,18 @@ Résultat : **OK** ou **KO** avec la date. Un KO = une issue GitHub assignée à
 | T9 | Mathis fait `PUT` sur une recette de William | 404, recette inchangée | William | |
 | T10 | Mathis fait `DELETE` sur une recette de William | 404, recette toujours présente | William | |
 | T11 | Mathis lit, modifie ou supprime une liste de William ou un de ses articles | 404 | Joe | **OK** 04/12 (9/9) |
-| T12 | William (user) appelle `GET /api/admin/users`, `/api/admin/stats`, `GET /api/recipes?scope=all` | 403 | Mathis | |
-| T13 | Joe (admin) appelle `GET /api/admin/users` et change le rôle de Mathis | 200 ; Mathis devient admin, puis on le remet user | Mathis | |
+| T12 | William (user) appelle `GET /api/admin/users`, `/api/admin/stats`, `GET /api/recipes?scope=all` | 403 | Mathis | **OK** 04/12 (3/3) |
+| T13 | Joe (admin) appelle `GET /api/admin/users` et change le rôle de Mathis | 200 ; Mathis devient admin, puis on le remet user | Mathis | **OK** 04/12 (3/3) |
 | T14 | Injection : login avec `' OR 1=1 --` ; recherche avec `%' OR '1'='1` | 400/401 ou aucun résultat anormal, pas d'erreur SQL | William | |
-| T15 | Réponses de `/api/ingredients`, `/api/recipes?scope=public` et `/api/admin/users` | Pas de hash ; l'auteur d'une recette ou d'un ingrédient apparaît par son pseudo, jamais par son email | Mathis | |
-| T16 | Mathis supprime un ingrédient créé par William | 403 ; Joe (admin) peut | Mathis | |
+| T15 | Réponses de `/api/ingredients`, `/api/recipes?scope=public` et `/api/admin/users` | Pas de hash ; l'auteur d'une recette ou d'un ingrédient apparaît par son pseudo, jamais par son email | Mathis | **OK** 04/12 (3/3) |
+| T16 | Mathis supprime un ingrédient créé par William | 403 ; Joe (admin) peut | Mathis | **OK** 04/12 (3/3) |
 | T17 | Quantité négative, nom vide, texte de 10 000 caractères | 400 (413 au-delà de 100 ko) | Joe (listes), William (recettes) | Listes : **OK** 04/12 (14/14) · Recettes : |
 | T18 | `PUT /api/recipes/:id` avec `"user_id": <autre>` dans le body | Champ ignoré, propriétaire inchangé | William | |
 | T19 | Titre de recette `<script>alert(1)</script>` | Affiché comme du texte, pas d'alerte | William | |
-| T20 | Toutes les routes appelées sans token | 401 partout sauf health, register, login | Joe (listes), Mathis (ingrédients, admin), William (recettes) | Listes : **OK** 04/12 (9/9) · Ingrédients, admin : · Recettes : |
-| T21 | UI : William tape `/admin` dans l'URL ; puis appelle `/api/admin/users` avec son token | Redirigé ; 403 | Mathis | |
-| T22 | Joe (admin) supprime son propre compte | 400 | Mathis | |
-| T23 | Supprimer un ingrédient utilisé dans une recette | 409 avec un message lisible | Mathis | |
+| T20 | Toutes les routes appelées sans token | 401 partout sauf health, register, login | Joe (listes), Mathis (ingrédients, admin), William (recettes) | Listes : **OK** 04/12 (9/9) · Ingrédients, admin : **OK** 04/12 (7/7) · Recettes : |
+| T21 | UI : William tape `/admin` dans l'URL ; puis appelle `/api/admin/users` avec son token | Redirigé ; 403 | Mathis | **OK** 04/12 (API : 403 · UI : redirigé vers /recipes) |
+| T22 | Joe (admin) supprime son propre compte | 400 | Mathis | **OK** 04/12 (2/2) |
+| T23 | Supprimer un ingrédient utilisé dans une recette | 409 avec un message lisible | Mathis | **OK** 04/12 (1/1) |
 | T24 | Deux navigateurs, William et Mathis en même temps, chacun crée une liste et une recette | Aucune fuite de l'un vers l'autre | Joe | **OK** 04/12 |
 | T25 | Parcours complet dans l'interface en user (inscription → recette → liste), puis en admin | Aucune erreur console, aucune page blanche | Les trois | |
 | T26 | Mathis appelle `PATCH /api/recipes/<recette publique de William>/visibility` ; puis Joe (admin) fait la même chose | Mathis : 404, recette toujours publique ; Joe (admin) : 200, recette devenue privée | William | |
@@ -108,6 +108,36 @@ Deux sessions séparées ouvertes en même temps sur la même base, avec les pag
 | Chacun voit sa recette privée dans « Mes recettes », avec Modifier et Supprimer | OK |
 
 Testé aussi sur les pages des listes : création, ajout de 3 articles, cocher (article barré et compteur « 1 / 3 »), ingrédient en double (message d'erreur), retrait d'un article, suppression d'une liste avec confirmation.
+
+## Détail des tests de Mathis (ingrédients et admin, code de William, 04/12)
+
+Script : `backend/tests/tests-croises-mathis.mjs` (API lancée, base remise à zéro avec `npm run db:seed`, puis `node tests/tests-croises-mathis.mjs` dans `backend/`). **23/23 OK.**
+
+| Test | Action | Attendu | Obtenu |
+|---|---|---|---|
+| T12 | William : `GET /api/admin/users` | 403 | 403 |
+| T12 | William : `GET /api/admin/stats` | 403 | 403 |
+| T12 | William : `GET /api/recipes?scope=all` | 403 | 403 |
+| T13 | Joe (admin) : `GET /api/admin/users` | 200 | 200 |
+| T13 | Joe (admin) passe Mathis en admin | 200, rôle admin | 200, rôle admin |
+| T13 | Joe (admin) remet Mathis en user | 200, rôle user | 200, rôle user |
+| T15 | `GET /api/ingredients` : ni hash ni e-mail | aucun | aucun |
+| T15 | `GET /api/recipes?scope=public` : ni hash ni e-mail | aucun | aucun |
+| T15 | `GET /api/admin/users` : pas de `password_hash` | aucun | aucun |
+| T16 | William crée un ingrédient | 201 | 201 |
+| T16 | Mathis supprime l'ingrédient de William | 403 | 403 |
+| T16 | Joe (admin) supprime l'ingrédient de William | 204 | 204 |
+| T20 | Sans token : `GET /api/ingredients` | 401 | 401 |
+| T20 | Sans token : `POST /api/ingredients` | 401 | 401 |
+| T20 | Sans token : `DELETE /api/ingredients/1` | 401 | 401 |
+| T20 | Sans token : `GET /api/admin/users` | 401 | 401 |
+| T20 | Sans token : `PATCH /api/admin/users/3/role` | 401 | 401 |
+| T20 | Sans token : `DELETE /api/admin/users/3` | 401 | 401 |
+| T20 | Sans token : `GET /api/admin/stats` | 401 | 401 |
+| T21 | William : `GET /api/admin/users` avec son token | 403 | 403 |
+| T22 | Joe (admin) supprime son propre compte | 400 | 400 |
+| T22 | Le compte admin existe toujours | oui | oui |
+| T23 | Joe (admin) supprime « Farine » (utilisée dans des recettes) | 409 + message | 409, « Ingrédient utilisé dans une recette ou une liste de courses » |
 
 ## Test d'installation (samedi, Joe)
 
