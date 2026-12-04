@@ -97,3 +97,42 @@ La base est un simple fichier, `backend/database.sqlite`, créé automatiquement
 | `EADDRINUSE` au démarrage | Le port est déjà pris : un autre serveur tourne encore. Le fermer, ou changer `PORT`. |
 | `no such column: image_url` | Base créée avant l'ajout des photos. Lancer `npm run db:init` (garde les données) ou `npm run db:seed`. |
 | Connexion refusée avec les comptes de démo | Le seed n'a pas été lancé sur cette base. Lancer `npm run db:seed` dans `backend/`. |
+
+## Structure du projet
+
+```
+Recette-APP/
+├── backend/                     API REST (Node.js + Express)
+│   ├── server.js                démarrage du serveur (port 3001)
+│   ├── src/
+│   │   ├── app.js               middlewares (helmet, CORS, JSON) et montage des routes /api/...
+│   │   ├── config/db.js         connexion SQLite (node:sqlite), clés étrangères activées
+│   │   ├── db/                  schema.sql, init (npm run db:init), seed (npm run db:seed)
+│   │   ├── middleware/          auth (JWT), requireRole, validate (zod), gestion des erreurs
+│   │   ├── schemas/             validation des corps de requête (zod)
+│   │   ├── routes/              une route par entité : auth, recipes, ingredients, lists, admin
+│   │   └── controllers/         la logique de chaque route (requêtes SQL paramétrées)
+│   └── tests/                   scripts de tests croisés
+├── frontend/                    interface (React + Vite, Tailwind CSS, shadcn/ui)
+│   └── src/
+│       ├── App.jsx              routes de l'application (react-router)
+│       ├── api/client.js        apiFetch : appels à l'API avec le token
+│       ├── context/             AuthContext (utilisateur connecté)
+│       ├── components/          DataTable (composant générique), ConfirmModal, Navbar,
+│       │                        ProtectedRoute, AdminRoute, IngredientPicker, ui/ (shadcn)
+│       └── pages/               Login, Register, Recipes, RecipeDetail, RecipeForm,
+│                                Ingredients, Lists, ListDetail, Admin
+└── TESTS.md                     plan et résultats des tests croisés
+```
+
+## Équipe et contributions
+
+Chacun a travaillé sur le backend **et** le frontend de ses fonctionnalités. Tout est passé par des branches et des pull requests.
+
+| Membre | GitHub | Backend | Frontend | Pull requests |
+|---|---|---|---|---|
+| Joe | [yabasjoe17](https://github.com/yabasjoe17/Recette-APP/commits/main?author=yabasjoe17) | serveur Express, middlewares, authentification JWT, API recettes | pages connexion / inscription, recettes (liste, détail, formulaire), style shadcn/ui | [#1](https://github.com/yabasjoe17/Recette-APP/pull/1), [#2](https://github.com/yabasjoe17/Recette-APP/pull/2), [#7](https://github.com/yabasjoe17/Recette-APP/pull/7), [#13](https://github.com/yabasjoe17/Recette-APP/pull/13), [#16](https://github.com/yabasjoe17/Recette-APP/pull/16) |
+| William | [Zarak-coder](https://github.com/yabasjoe17/Recette-APP/commits/main?author=Zarak-coder) | API ingrédients, API admin | page ingrédients, page admin, ConfirmModal | [#6](https://github.com/yabasjoe17/Recette-APP/pull/6), [#10](https://github.com/yabasjoe17/Recette-APP/pull/10), [#11](https://github.com/yabasjoe17/Recette-APP/pull/11), [#14](https://github.com/yabasjoe17/Recette-APP/pull/14), [#15](https://github.com/yabasjoe17/Recette-APP/pull/15) |
+| Mathis | [mathisdebarros1-sys](https://github.com/yabasjoe17/Recette-APP/commits/main?author=mathisdebarros1-sys) | base de données (schéma, connexion, seed), API listes de courses | socle React (Vite, routing, client API, Navbar), composant générique DataTable, pages listes | [#4](https://github.com/yabasjoe17/Recette-APP/pull/4), [#5](https://github.com/yabasjoe17/Recette-APP/pull/5), [#8](https://github.com/yabasjoe17/Recette-APP/pull/8), [#9](https://github.com/yabasjoe17/Recette-APP/pull/9), [#12](https://github.com/yabasjoe17/Recette-APP/pull/12), [#18](https://github.com/yabasjoe17/Recette-APP/pull/18) |
+
+Tests croisés (voir [TESTS.md](TESTS.md)) : Joe a testé le code de Mathis, William celui de Joe, Mathis celui de William.
