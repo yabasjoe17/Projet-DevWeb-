@@ -1,0 +1,222 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { apiFetch } from '../api/client.js';
+import IngredientPicker from '../components/IngredientPicker.jsx';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+// Page « Détail d'une liste » : articles cochables, ajout depuis le catalogue, suppression.
+// Si la liste n'existe pas ou n'est pas à nous, l'API répond 404 -> « Liste introuvable ».
+export default function ListDetail() {
+  const { id } = useParams();
+
+  const [list, setList] = useState(null);
+  const [reload, setReload] = useState(0);
+  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState('');
+
+  // Formulaire d'ajout d'un article
+  const [ingredient, setIngredient] = useState(null); // { id, name, default_unit }
+  const [quantity, setQuantity] = useState('');
+  const [unit, setUnit] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  // Chargement de la liste et de ses articles
+  useEffect(() => {
+    let ignore = false;
+    apiFetch(`/lists/${id}`)
+      .then((data) => !ignore && setList(data.list))
+      .catch((err) => {
+        if (ignore) return;
+        if (err.status === 404) setNotFound(true);
+        else setError(err.message);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [id, reload]);
+
+  async function handleAdd(e) {
+    e.preventDefault();
+    setFormError('');
+    if (!ingredient) {
+      setFormError('Choisissez un ingrédient dans le catalogue');
+      return;
+    }
+    setAdding(true);
+    try {
+      await apiFetch(`/lists/${id}/items`, {
+        method: 'POST',
+        body: { ingredient_id: ingredient.id, quantity: Number(quantity), unit: unit.trim() || undefined },
+      });
+      // On vide le formulaire pour ajouter l'article suivant
+      setIngredient(null);
+      setQuantity('');
+      setUnit('');
+      setReload((n) => n + 1);
+    } catch (err) {
+      setFormError(err.message); // ex : 409 « Cet ingrédient est déjà dans la liste »
+    }
+    setAdding(false);
+  }
+
+  // Cocher / décocher un article
+  async function toggle(item) {
+    setError('');
+    try {
+      await apiFetch(`/lists/${id}/items/${item.id}`, {
+        method: 'PATCH',
+        body: { is_checked: !item.is_checked },
+      });
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function removeItem(item) {
+    setError('');
+    try {
+      await apiFetch(`/lists/${id}/items/${item.id}`, { method: 'DELETE' });
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  const retour = (
+    <Button variant="ghost" size="sm" asChild>
+      <Link to="/lists">
+        <ArrowLeft /> Mes listes
+      </Link>
+    </Button>
+  );
+
+  if (notFound) {
+    return (
+      <div className="space-y-4">
+        {retour}
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>Liste introuvable.</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (!list) {
+    return error ? (
+      <Alert variant="destructive">
+        <AlertCircle />
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    ) : (
+      <p className="text-muted-foreground">Chargement...</p>
+    );
+  }
+
+  const nbCoches = list.items.filter((i) => i.is_checked).length;
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        {retour}
+        <h1 className="text-2xl font-semibold tracking-tight">{list.name}</h1>
+        <p className="text-muted-foreground">
+          {list.items.length === 0
+            ? 'Aucun article pour le moment.'
+            : `${nbCoches} / ${list.items.length} article${list.items.length > 1 ? 's' : ''} dans le panier`}
+        </p>
+      </div>
+
+      {/* overflow-visible : sinon la carte coupe la liste déroulante des ingrédients */}
+      <Card className="overflow-visible">
+        <CardHeader>
+          <CardTitle>Ajouter un article</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleAdd} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="grid flex-1 gap-2">
+              <Label htmlFor="item-ingredient">Ingrédient</Label>
+              <IngredientPicker id="item-ingredient" value={ingredient} onChange={setIngredient} />
+            </div>
+            <div className="grid gap-2 sm:w-28">
+              <Label htmlFor="item-quantity">Quantité</Label>
+              <Input
+                id="item-quantity"
+                type="number"
+                min="0"
+                step="any"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                required
+              />
+            </div>
+            <div className="grid gap-2 sm:w-28">
+              <Label htmlFor="item-unit">Unité</Label>
+              <Input
+                id="item-unit"
+                placeholder={ingredient?.default_unit || 'g, ml...'}
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                maxLength={20}
+              />
+            </div>
+            <Button type="submit" disabled={adding}>
+              <Plus /> {adding ? 'Ajout...' : 'Ajouter'}
+            </Button>
+          </form>
+          {formError && (
+            <Alert variant="destructive" className="mt-4">
+              <AlertCircle />
+              <AlertDescription>{formError}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {list.items.length > 0 && (
+        <ul className="divide-y rounded-md border">
+          {list.items.map((item) => (
+            <li key={item.id} className="flex items-center gap-3 px-4 py-3">
+              <input
+                type="checkbox"
+                className="size-4 cursor-pointer accent-primary"
+                checked={item.is_checked}
+                onChange={() => toggle(item)}
+                aria-label={`Cocher ${item.ingredient_name}`}
+              />
+              <span className={cn('flex-1', item.is_checked && 'text-muted-foreground line-through')}>
+                {item.ingredient_name}
+              </span>
+              <span className={cn('text-sm', item.is_checked ? 'text-muted-foreground' : '')}>
+                {item.quantity} {item.unit}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => removeItem(item)}
+                aria-label={`Retirer ${item.ingredient_name}`}
+              >
+                <Trash2 />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

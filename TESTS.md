@@ -3,13 +3,13 @@
 Chacun teste le code d'un autre : **Joe → Mathis**, **William → Joe**, **Mathis → William**.
 Tests faits avec Thunder Client ou un script (API) et dans le navigateur (UI).
 
-Dans les tests, **Alice** et **Bob** sont deux utilisateurs simples. Avec les comptes de démo du seed :
+Les tests utilisent les comptes de démo du seed (mot de passe `password123`) :
 
-| Rôle dans les tests | Compte |
+| Compte | Rôle |
 |---|---|
-| Alice | `william@test.com` |
-| Bob | `mathis@test.com` |
-| Admin | `joe@test.com` |
+| Joe — `joe@test.com` | admin |
+| William — `william@test.com` | utilisateur simple |
+| Mathis — `mathis@test.com` | utilisateur simple |
 
 Résultat : **OK** ou **KO** avec la date. Un KO = une issue GitHub assignée à l'auteur du code.
 
@@ -24,43 +24,43 @@ Résultat : **OK** ou **KO** avec la date. Un KO = une issue GitHub assignée à
 | T5 | Token modifié ou invalide ; login avec un mauvais mot de passe et avec un email inconnu | 401, même message « Identifiants invalides » | William | |
 | T6 | Ouvrir la base ; regarder toutes les réponses de l'API | Mots de passe hachés ; aucun `password_hash` dans les réponses | William | |
 | T7 | `POST` avec un corps invalide (titre vide, email sans @…) | 400 avec un message | William | |
-| T8 | Bob lit une recette privée d'Alice | 404 | William | |
-| T9 | Bob fait `PUT` sur une recette d'Alice | 404, recette inchangée | William | |
-| T10 | Bob fait `DELETE` sur une recette d'Alice | 404, recette toujours présente | William | |
-| T11 | Bob lit, modifie ou supprime une liste d'Alice ou un de ses articles | 404 | Joe | **OK** 04/12 (9/9) |
-| T12 | Alice (user) appelle `GET /api/admin/users`, `/api/admin/stats`, `GET /api/recipes?scope=all` | 403 | Mathis | **OK** 04/12 (3/3) |
-| T13 | L'admin appelle `GET /api/admin/users` et change le rôle de Bob | 200 ; Bob devient admin, puis on le remet user | Mathis | **OK** 04/12 (3/3) |
+| T8 | Mathis lit une recette privée de William | 404 | William | |
+| T9 | Mathis fait `PUT` sur une recette de William | 404, recette inchangée | William | |
+| T10 | Mathis fait `DELETE` sur une recette de William | 404, recette toujours présente | William | |
+| T11 | Mathis lit, modifie ou supprime une liste de William ou un de ses articles | 404 | Joe | **OK** 04/12 (9/9) |
+| T12 | William (user) appelle `GET /api/admin/users`, `/api/admin/stats`, `GET /api/recipes?scope=all` | 403 | Mathis | **OK** 04/12 (3/3) |
+| T13 | Joe (admin) appelle `GET /api/admin/users` et change le rôle de Mathis | 200 ; Mathis devient admin, puis on le remet user | Mathis | **OK** 04/12 (3/3) |
 | T14 | Injection : login avec `' OR 1=1 --` ; recherche avec `%' OR '1'='1` | 400/401 ou aucun résultat anormal, pas d'erreur SQL | William | |
 | T15 | Réponses de `/api/ingredients`, `/api/recipes?scope=public` et `/api/admin/users` | Pas de hash ; l'auteur d'une recette ou d'un ingrédient apparaît par son pseudo, jamais par son email | Mathis | **OK** 04/12 (3/3) |
-| T16 | Bob supprime un ingrédient créé par Alice | 403 ; l'admin peut | Mathis | **OK** 04/12 (3/3) |
+| T16 | Mathis supprime un ingrédient créé par William | 403 ; Joe (admin) peut | Mathis | **OK** 04/12 (3/3) |
 | T17 | Quantité négative, nom vide, texte de 10 000 caractères | 400 (413 au-delà de 100 ko) | Joe (listes), William (recettes) | Listes : **OK** 04/12 (14/14) · Recettes : |
 | T18 | `PUT /api/recipes/:id` avec `"user_id": <autre>` dans le body | Champ ignoré, propriétaire inchangé | William | |
 | T19 | Titre de recette `<script>alert(1)</script>` | Affiché comme du texte, pas d'alerte | William | |
 | T20 | Toutes les routes appelées sans token | 401 partout sauf health, register, login | Joe (listes), Mathis (ingrédients, admin), William (recettes) | Listes : **OK** 04/12 (9/9) · Ingrédients, admin : **OK** 04/12 (7/7) · Recettes : |
-| T21 | UI : Alice tape `/admin` dans l'URL ; puis appelle `/api/admin/users` avec son token | Redirigée ; 403 | Mathis | **OK** 04/12 (API : 403 · UI : redirigée vers /recipes) |
-| T22 | L'admin supprime son propre compte | 400 | Mathis | **OK** 04/12 (2/2) |
+| T21 | UI : William tape `/admin` dans l'URL ; puis appelle `/api/admin/users` avec son token | Redirigé ; 403 | Mathis | **OK** 04/12 (API : 403 · UI : redirigé vers /recipes) |
+| T22 | Joe (admin) supprime son propre compte | 400 | Mathis | **OK** 04/12 (2/2) |
 | T23 | Supprimer un ingrédient utilisé dans une recette | 409 avec un message lisible | Mathis | **OK** 04/12 (1/1) |
-| T24 | Deux navigateurs, Alice et Bob en même temps, chacun crée une liste et une recette | Aucune fuite de l'un vers l'autre | Joe | En attente des pages listes |
+| T24 | Deux navigateurs, William et Mathis en même temps, chacun crée une liste et une recette | Aucune fuite de l'un vers l'autre | Joe | **OK** 04/12 |
 | T25 | Parcours complet dans l'interface en user (inscription → recette → liste), puis en admin | Aucune erreur console, aucune page blanche | Les trois | |
-| T26 | Bob appelle `PATCH /api/recipes/<recette publique d'Alice>/visibility` ; puis l'admin fait la même chose | Bob : 404, recette toujours publique ; admin : 200, recette devenue privée | William | |
+| T26 | Mathis appelle `PATCH /api/recipes/<recette publique de William>/visibility` ; puis Joe (admin) fait la même chose | Mathis : 404, recette toujours publique ; Joe (admin) : 200, recette devenue privée | William | |
 
 ## Détail des tests de Joe (API des listes, 04/12)
 
 Testé sur la branche `feature/lists-back` (PR #12) fusionnée avec `main`, base remise à zéro avec `npm run db:seed`. **32/32 OK.**
 
-### T11 — Bob touche aux listes d'Alice
+### T11 — Mathis touche aux listes de William
 
-| Action de Bob | Attendu | Obtenu |
+| Action de Mathis | Attendu | Obtenu |
 |---|---|---|
-| `GET /api/lists/:id` sur la liste d'Alice | 404 | 404 |
-| La liste d'Alice dans son `GET /api/lists` | absente | absente |
-| `POST /api/lists/:id/items` sur la liste d'Alice | 404 | 404 |
-| `PATCH /api/lists/:id/items/:itemId` (cocher un article d'Alice) | 404 | 404 |
-| Cocher l'article d'Alice en passant par **sa propre** liste | 404 | 404 |
-| `DELETE /api/lists/:id/items/:itemId` (article d'Alice) | 404 | 404 |
-| Supprimer l'article d'Alice en passant par **sa propre** liste | 404 | 404 |
-| `DELETE /api/lists/:id` sur la liste d'Alice | 404 | 404 |
-| Ensuite, côté Alice : liste et article intacts, article toujours non coché | oui | oui |
+| `GET /api/lists/:id` sur la liste de William | 404 | 404 |
+| La liste de William dans son `GET /api/lists` | absente | absente |
+| `POST /api/lists/:id/items` sur la liste de William | 404 | 404 |
+| `PATCH /api/lists/:id/items/:itemId` (cocher un article de William) | 404 | 404 |
+| Cocher l'article de William en passant par **sa propre** liste | 404 | 404 |
+| `DELETE /api/lists/:id/items/:itemId` (article de William) | 404 | 404 |
+| Supprimer l'article de William en passant par **sa propre** liste | 404 | 404 |
+| `DELETE /api/lists/:id` sur la liste de William | 404 | 404 |
+| Ensuite, côté William : liste et article intacts, article toujours non coché | oui | oui |
 
 ### T17 — Données invalides (listes)
 
@@ -95,24 +95,38 @@ Testé sur la branche `feature/lists-back` (PR #12) fusionnée avec `main`, base
 | `GET /api/lists` avec un token modifié | 401 | 401 |
 | Contrôle : `GET /api/health` et `POST /api/auth/login` sans token | 200 | 200 |
 
+### T24 — William et Mathis en même temps (interface, 04/12)
+
+Deux sessions séparées ouvertes en même temps sur la même base, avec les pages des listes (PR #18). Chacun crée une liste et une recette **privée**.
+
+| Vérification | Résultat |
+|---|---|
+| William ne voit que sa liste dans « Mes listes », Mathis que la sienne | OK |
+| Mathis ouvre l'URL de la liste de William → « Liste introuvable » | OK |
+| La recette privée de Mathis n'apparaît pas dans les « Recettes publiques » de William, et inversement | OK |
+| William ouvre l'URL de la recette privée de Mathis → « Recette introuvable », et inversement | OK |
+| Chacun voit sa recette privée dans « Mes recettes », avec Modifier et Supprimer | OK |
+
+Testé aussi sur les pages des listes : création, ajout de 3 articles, cocher (article barré et compteur « 1 / 3 »), ingrédient en double (message d'erreur), retrait d'un article, suppression d'une liste avec confirmation.
+
 ## Détail des tests de Mathis (ingrédients et admin, code de William, 04/12)
 
 Script : `backend/tests/tests-croises-mathis.mjs` (API lancée, base remise à zéro avec `npm run db:seed`, puis `node tests/tests-croises-mathis.mjs` dans `backend/`). **23/23 OK.**
 
 | Test | Action | Attendu | Obtenu |
 |---|---|---|---|
-| T12 | Alice : `GET /api/admin/users` | 403 | 403 |
-| T12 | Alice : `GET /api/admin/stats` | 403 | 403 |
-| T12 | Alice : `GET /api/recipes?scope=all` | 403 | 403 |
-| T13 | Admin : `GET /api/admin/users` | 200 | 200 |
-| T13 | Admin passe Bob en admin | 200, rôle admin | 200, rôle admin |
-| T13 | Admin remet Bob en user | 200, rôle user | 200, rôle user |
+| T12 | William : `GET /api/admin/users` | 403 | 403 |
+| T12 | William : `GET /api/admin/stats` | 403 | 403 |
+| T12 | William : `GET /api/recipes?scope=all` | 403 | 403 |
+| T13 | Joe (admin) : `GET /api/admin/users` | 200 | 200 |
+| T13 | Joe (admin) passe Mathis en admin | 200, rôle admin | 200, rôle admin |
+| T13 | Joe (admin) remet Mathis en user | 200, rôle user | 200, rôle user |
 | T15 | `GET /api/ingredients` : ni hash ni e-mail | aucun | aucun |
 | T15 | `GET /api/recipes?scope=public` : ni hash ni e-mail | aucun | aucun |
 | T15 | `GET /api/admin/users` : pas de `password_hash` | aucun | aucun |
-| T16 | Alice crée un ingrédient | 201 | 201 |
-| T16 | Bob supprime l'ingrédient d'Alice | 403 | 403 |
-| T16 | L'admin supprime l'ingrédient d'Alice | 204 | 204 |
+| T16 | William crée un ingrédient | 201 | 201 |
+| T16 | Mathis supprime l'ingrédient de William | 403 | 403 |
+| T16 | Joe (admin) supprime l'ingrédient de William | 204 | 204 |
 | T20 | Sans token : `GET /api/ingredients` | 401 | 401 |
 | T20 | Sans token : `POST /api/ingredients` | 401 | 401 |
 | T20 | Sans token : `DELETE /api/ingredients/1` | 401 | 401 |
@@ -120,10 +134,10 @@ Script : `backend/tests/tests-croises-mathis.mjs` (API lancée, base remise à z
 | T20 | Sans token : `PATCH /api/admin/users/3/role` | 401 | 401 |
 | T20 | Sans token : `DELETE /api/admin/users/3` | 401 | 401 |
 | T20 | Sans token : `GET /api/admin/stats` | 401 | 401 |
-| T21 | Alice : `GET /api/admin/users` avec son token | 403 | 403 |
-| T22 | L'admin supprime son propre compte | 400 | 400 |
+| T21 | William : `GET /api/admin/users` avec son token | 403 | 403 |
+| T22 | Joe (admin) supprime son propre compte | 400 | 400 |
 | T22 | Le compte admin existe toujours | oui | oui |
-| T23 | Admin supprime « Farine » (utilisée dans des recettes) | 409 + message | 409, « Ingrédient utilisé dans une recette ou une liste de courses » |
+| T23 | Joe (admin) supprime « Farine » (utilisée dans des recettes) | 409 + message | 409, « Ingrédient utilisé dans une recette ou une liste de courses » |
 
 ## Test d'installation (samedi, Joe)
 

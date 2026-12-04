@@ -17,6 +17,9 @@ export default function IngredientPicker({ value, onChange, invalid, id }) {
   const [text, setText] = useState(value?.name ?? '');
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState([]);
+  // Texte pour lequel `options` a été chargé : tant que la recherche en cours
+  // n'a pas répondu, les options affichées correspondent à l'ancienne saisie
+  const [resultatsPour, setResultatsPour] = useState(null);
   const [active, setActive] = useState(0);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -30,11 +33,13 @@ export default function IngredientPicker({ value, onChange, invalid, id }) {
   useEffect(() => {
     if (!open) return;
     let ignore = false;
+    const recherche = text.trim();
     const timer = setTimeout(() => {
-      apiFetch(`/ingredients?limit=8&search=${encodeURIComponent(text.trim())}`)
+      apiFetch(`/ingredients?limit=8&search=${encodeURIComponent(recherche)}`)
         .then((data) => {
           if (ignore) return;
           setOptions(data.data);
+          setResultatsPour(recherche);
           setActive(0);
         })
         .catch((err) => !ignore && setError(err.message));
@@ -46,9 +51,13 @@ export default function IngredientPicker({ value, onChange, invalid, id }) {
   }, [text, open]);
 
   const saisie = text.trim();
-  // On propose de créer l'ingrédient seulement s'il n'est pas déjà dans la liste
+  // Les options correspondent-elles à ce qui est tapé maintenant ?
+  const aJour = resultatsPour === saisie;
+  // On propose de créer l'ingrédient seulement quand la recherche a répondu
+  // et qu'il n'est pas déjà dans la liste (sinon on créerait un doublon,
+  // ex : « parmes » créé alors que « Parmesan » existe)
   const peutCreer =
-    saisie.length > 0 && !options.some((o) => o.name.toLowerCase() === saisie.toLowerCase());
+    aJour && saisie.length > 0 && !options.some((o) => o.name.toLowerCase() === saisie.toLowerCase());
   // La dernière "option" de la liste est le bouton Créer
   const nbChoix = options.length + (peutCreer ? 1 : 0);
 
@@ -84,9 +93,11 @@ export default function IngredientPicker({ value, onChange, invalid, id }) {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
-    } else if (e.key === 'Enter' && open && nbChoix > 0) {
+    } else if (e.key === 'Enter' && open && (nbChoix > 0 || !aJour)) {
       e.preventDefault(); // sinon Entrée enverrait tout le formulaire
-      valider(active);
+      // Recherche pas encore revenue : on ne choisit rien plutôt que de
+      // prendre une option qui ne correspond pas à la saisie
+      if (aJour && nbChoix > 0) valider(active);
     } else if (e.key === 'Escape') {
       setOpen(false);
     }
