@@ -9,6 +9,7 @@ import RecipeForm from './pages/RecipeForm.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import AdminRoute from './components/AdminRoute.jsx';
 import Ingredients from './pages/Ingredients.jsx';
+import Admin from './pages/Admin.jsx';
 
 // Page temporaire : chaque membre remplacera la sienne par la vraie page
 function Placeholder({ title }) {
@@ -37,7 +38,7 @@ export default function App() {
           <Route path="/ingredients" element={<ProtectedRoute><Ingredients /></ProtectedRoute>} />
           <Route path="/lists" element={<ProtectedRoute><Placeholder title="Mes listes" /></ProtectedRoute>} />
           <Route path="/lists/:id" element={<ProtectedRoute><Placeholder title="Détail d'une liste" /></ProtectedRoute>} />
-          <Route path="/admin" element={<AdminRoute><Placeholder title="Administration" /></AdminRoute>} />
+          <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
           {/* Toute URL inconnue renvoie vers les recettes */}
           <Route path="*" element={<Navigate to="/recipes" />} />
         </Routes>
