@@ -15,6 +15,7 @@ import {
 import { apiFetch } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import RecipeImage from '../components/RecipeImage.jsx';
+import ActiviteAdmin from '../components/ActiviteAdmin.jsx';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
@@ -163,6 +164,18 @@ export default function Accueil() {
     };
   }, [estAdmin]);
 
+  // Admin : les chiffres « en direct » se mettent à jour toutes les 30 secondes
+  useEffect(() => {
+    if (!estAdmin) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      apiFetch('/admin/stats')
+        .then(setStats)
+        .catch(() => {});
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [estAdmin]);
+
   // Mes recettes + les recettes publiques des autres, sans doublon
   const toutes = [...mesRecettes, ...publiques.filter((p) => !mesRecettes.some((m) => m.id === p.id))];
   const duJour = recetteDuJour(publiques.length > 0 ? publiques : toutes);
@@ -224,6 +237,10 @@ export default function Accueil() {
                 <Compteur to="/lists" icon={ListChecks} valeur={stats.lists} label="Listes de courses" />
               </div>
             </section>
+          )}
+
+          {estAdmin && stats?.activity && (
+            <ActiviteAdmin activity={stats.activity} totalRecettes={stats.recipes} moi={user.id} />
           )}
 
           {duJour && <Hero recette={duJour} />}

@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import PasswordInput from '../components/PasswordInput.jsx';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +12,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  // « Se souvenir de moi » : on garde aussi l'email pour pré-remplir le champ la prochaine fois
+  const [email, setEmail] = useState(() => localStorage.getItem('emailMemorise') ?? '');
+  const [remember, setRemember] = useState(() => localStorage.getItem('emailMemorise') !== null);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -21,7 +24,9 @@ export default function Login() {
     setError('');
     setSending(true);
     try {
-      await login(email, password);
+      await login(email, password, remember);
+      if (remember) localStorage.setItem('emailMemorise', email);
+      else localStorage.removeItem('emailMemorise');
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -47,12 +52,26 @@ export default function Login() {
           )}
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Mot de passe</Label>
-            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
+          <label className="flex cursor-pointer items-start gap-3 select-none">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 cursor-pointer accent-brand"
+            />
+            <span>
+              <span className="block text-sm font-medium">Se souvenir de moi</span>
+              <span className="block text-xs text-muted-foreground">
+                Rester connecté 30 jours sur cet appareil. À éviter sur un ordinateur partagé.
+              </span>
+            </span>
+          </label>
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
           <Button type="submit" variant="brand" size="lg" className="w-full" disabled={sending}>

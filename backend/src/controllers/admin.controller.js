@@ -1,4 +1,5 @@
 import db from '../config/db.js';
+import { idsEnLigne } from '../config/presence.js';
 
 // Colonnes explicites : password_hash n'est JAMAIS renvoyé (pas de SELECT *)
 const colonnesUser = 'id, username, email, role, created_at';
@@ -56,5 +57,53 @@ export function getStats(req, res) {
     recipes: compter('recipes'),
     ingredients: compter('ingredients'),
     lists: compter('shopping_lists'),
+    activity: activite(),
   });
+}
+
+// Petites infos en plus pour l'accueil admin : qui est en ligne, ce qui
+// s'est passé cette semaine, les plus actifs...
+function activite() {
+  const ids = idsEnLigne();
+  const enLigne = ids.length
+    ? db
+        .prepare(`SELECT id, username FROM users WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY username`)
+        .all(...ids)
+    : [];
+
+  const depuis7Jours = (table) =>
+    db.prepare(`SELECT COUNT(*) AS total FROM ${table} WHERE created_at >= datetime('now', '-7 days')`).get().total;
+
+  return {
+    online: enLigne,
+    newUsersWeek: depuis7Jours('users'),
+    newRecipesWeek: depuis7Jours('recipes'),
+    publicRecipes: db.prepare('SELECT COUNT(*) AS total FROM recipes WHERE is_public = 1').get().total,
+    avgPrepTime: db.prepare('SELECT ROUND(AVG(prep_time)) AS moyenne FROM recipes WHERE prep_time IS NOT NULL').get()
+      .moyenne,
+    // Articles cochés / total, toutes listes confondues
+    itemsChecked: db.prepare('SELECT COUNT(*) AS total FROM shopping_list_items WHERE is_checked = 1').get().total,
+    itemsTotal: db.prepare('SELECT COUNT(*) AS total FROM shopping_list_items').get().total,
+    topCook:
+      db
+        .prepare(
+          `SELECT u.username, COUNT(r.id) AS recipes FROM users u JOIN recipes r ON r.user_id = u.id
+           GROUP BY u.id ORDER BY recipes DESC, u.username LIMIT 1`
+        )
+        .get() ?? null,
+    topIngredient:
+      db
+        .prepare(
+          `SELECT i.name, COUNT(ri.id) AS recipes FROM ingredients i JOIN recipe_ingredients ri ON ri.ingredient_id = i.id
+           GROUP BY i.id ORDER BY recipes DESC, i.name LIMIT 1`
+        )
+        .get() ?? null,
+    latestUsers: db.prepare('SELECT id, username, created_at FROM users ORDER BY created_at DESC, id DESC LIMIT 3').all(),
+    latestRecipes: db
+      .prepare(
+        `SELECT r.id, r.title, r.is_public, r.created_at, u.username AS author FROM recipes r
+         JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC, r.id DESC LIMIT 3`
+      )
+      .all(),
+  };
 }

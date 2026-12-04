@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import db from '../config/db.js';
+import { marquerActif } from '../config/presence.js';
 
 export function auth(req, res, next) {
   const header = req.headers.authorization;
@@ -20,5 +21,6 @@ export function auth(req, res, next) {
     return res.status(401).json({ error: 'Utilisateur introuvable' });
   }
   req.user = user;
+  marquerActif(user.id); // pour le compteur « en ligne » de l'admin
   next();
 }
