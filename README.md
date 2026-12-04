@@ -1,7 +1,16 @@
-# Recettes & Listes de courses
+# Ma Cuisine — recettes et listes de courses
 
 Application web de gestion de recettes, d'ingrédients et de listes de courses.
 Projet de groupe ESILV (React + Node.js) — Joe, William et Mathis.
+
+## Fonctionnalités
+
+- **Accueil** : recette du jour, recettes avec filtres, compteurs (mes recettes, listes, ingrédients).
+- **Recettes** : créer, modifier, supprimer ; privées ou publiques ; photo, ingrédients et étapes ; recherche.
+- **Ingrédients** : catalogue commun ; chacun peut ajouter un ingrédient et supprimer les siens.
+- **Listes de courses** : privées, avec des articles à cocher.
+- **Compte** : inscription, connexion avec « Se souvenir de moi » (30 jours), mot de passe affichable.
+- **Administration** (rôle admin) : chiffres du site, personnes en ligne, dernières nouveautés, gestion des rôles et des comptes.
 
 ## Prérequis
 
@@ -14,7 +23,7 @@ Projet de groupe ESILV (React + Node.js) — Joe, William et Mathis.
 ```bash
 cd backend
 npm install
-cp .env.example .env     # puis remplacer JWT_SECRET par une longue valeur aléatoire (voir plus bas)
+cp .env.example .env     # puis remplacer JWT_SECRET par une longue valeur aléatoire (obligatoire, voir plus bas)
 npm run db:seed          # crée les tables et ajoute les données de démo
 npm run dev
 ```
@@ -49,7 +58,7 @@ Les fichiers `.env` contiennent la configuration locale. Ils ne sont **jamais** 
 | Variable | Exemple | Rôle |
 |---|---|---|
 | `PORT` | `3001` | Port de l'API. Par défaut : 3001. |
-| `JWT_SECRET` | longue chaîne aléatoire | Clé qui signe les tokens de connexion. **Obligatoire** : le serveur refuse de démarrer sans elle. Si on la change, tous les utilisateurs doivent se reconnecter. |
+| `JWT_SECRET` | longue chaîne aléatoire | Clé qui signe les tokens de connexion. **Obligatoire** : le serveur refuse de démarrer sans elle, si elle fait moins de 32 caractères, ou si c'est encore la valeur de l'exemple. Si on la change, tous les utilisateurs doivent se reconnecter. |
 | `CLIENT_URL` | `http://localhost:5173` | Adresse du frontend, seule origine autorisée à appeler l'API (CORS). |
 
 ### `frontend/.env`
@@ -90,6 +99,9 @@ La base est un simple fichier, `backend/database.sqlite`, créé automatiquement
 | Symptôme | Cause et solution |
 |---|---|
 | `Erreur : JWT_SECRET manquant dans le fichier .env` | Le fichier `backend/.env` n'existe pas ou n'a pas de `JWT_SECRET`. Refaire `cp .env.example .env` dans `backend/`. |
+| `Erreur : JWT_SECRET trop faible` | `JWT_SECRET` fait moins de 32 caractères ou vaut encore `remplacer_par_...`. Générer une valeur avec la commande donnée dans l'installation. |
+| `Cannot find package 'express-rate-limit'` ou `'@fontsource-variable/plus-jakarta-sans'` après un `git pull` | De nouvelles dépendances ont été ajoutées. Relancer `npm install` dans `backend/` et dans `frontend/`. |
+| « Trop de tentatives de connexion. Réessaie dans 15 minutes. » | Plus de 10 mots de passe faux en 15 minutes depuis cet ordinateur (protection contre les attaques). Attendre, ou redémarrer le backend : les compteurs repartent de zéro. |
 | `No such built-in module: node:sqlite` | Version de Node trop ancienne. Vérifier avec `node -v` : il faut 22.5 ou plus. |
 | `ExperimentalWarning: SQLite is an experimental feature` | Simple avertissement de Node, sans conséquence. |
 | Le site affiche « Failed to fetch » ou une erreur réseau | Le backend n'est pas lancé, ou `VITE_API_URL` ne correspond pas à son port. |
@@ -97,6 +109,23 @@ La base est un simple fichier, `backend/database.sqlite`, créé automatiquement
 | `EADDRINUSE` au démarrage | Le port est déjà pris : un autre serveur tourne encore. Le fermer, ou changer `PORT`. |
 | `no such column: image_url` | Base créée avant l'ajout des photos. Lancer `npm run db:init` (garde les données) ou `npm run db:seed`. |
 | Connexion refusée avec les comptes de démo | Le seed n'a pas été lancé sur cette base. Lancer `npm run db:seed` dans `backend/`. |
+
+## Sécurité
+
+| Risque | Protection |
+|---|---|
+| Mots de passe volés dans la base | Hachés avec bcrypt (jamais stockés en clair, jamais renvoyés par l'API). |
+| Deviner un mot de passe en essayant des milliers de fois | 10 essais ratés par quart d'heure et par adresse, puis 429. 10 inscriptions par heure, 300 requêtes par minute sur toute l'API. |
+| Savoir si un email a un compte | Même message (« Identifiants invalides ») et même temps de réponse, que l'email existe ou non. |
+| Fabriquer ou modifier un token | Tokens JWT signés (HS256 imposé) avec un secret d'au moins 32 caractères ; un token modifié, sans signature ou signé avec un autre secret est refusé (401). |
+| Garder ses droits après un changement | À chaque requête, l'utilisateur et son rôle sont relus dans la base : un compte supprimé ou rétrogradé perd l'accès tout de suite. |
+| Accéder aux données d'un autre | Chaque requête filtre sur l'utilisateur connecté : la recette privée ou la liste d'un autre renvoie 404. Routes admin protégées par le rôle (403). |
+| Injection SQL | Requêtes préparées partout (`?`), jamais de texte du client collé dans le SQL. |
+| Script injecté (XSS) | React échappe tout le texte affiché ; les liens de photo `javascript:` ou `data:` sont refusés par l'API. |
+| Données invalides ou énormes | Validation zod sur chaque route (400), corps limité à 100 ko (413). |
+| Appels depuis un autre site | CORS limité à l'adresse du frontend ; en-têtes de sécurité avec helmet. |
+
+Tests : `backend/tests/tests-securite-joe.mjs` (voir `TESTS.md`).
 
 ## Structure du projet
 
@@ -108,11 +137,11 @@ Recette-APP/
 │   │   ├── app.js               middlewares (helmet, CORS, JSON) et montage des routes /api/...
 │   │   ├── config/db.js         connexion SQLite (node:sqlite), clés étrangères activées
 │   │   ├── db/                  schema.sql, init (npm run db:init), seed (npm run db:seed)
-│   │   ├── middleware/          auth (JWT), requireRole, validate (zod), gestion des erreurs
+│   │   ├── middleware/          auth (JWT), requireRole, validate (zod), limites d'essais, gestion des erreurs
 │   │   ├── schemas/             validation des corps de requête (zod)
 │   │   ├── routes/              une route par entité : auth, recipes, ingredients, lists, admin
 │   │   └── controllers/         la logique de chaque route (requêtes SQL paramétrées)
-│   └── tests/                   scripts de tests croisés
+│   └── tests/                   scripts de tests croisés et de sécurité
 ├── frontend/                    interface (React + Vite, Tailwind CSS, shadcn/ui)
 │   └── src/
 │       ├── App.jsx              routes de l'application (react-router)
