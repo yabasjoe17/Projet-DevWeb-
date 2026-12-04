@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes.js';
 import recipesRoutes from './routes/recipes.routes.js';
 import ingredientsRoutes from './routes/ingredients.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import listsRoutes from './routes/lists.routes.js';
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/recipes', recipesRoutes);
 app.use('/api/ingredients', ingredientsRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/lists', listsRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
