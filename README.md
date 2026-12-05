@@ -110,6 +110,63 @@ La base est un simple fichier, `backend/database.sqlite`, créé automatiquement
 | `no such column: image_url` | Base créée avant l'ajout des photos. Lancer `npm run db:init` (garde les données) ou `npm run db:seed`. |
 | Connexion refusée avec les comptes de démo | Le seed n'a pas été lancé sur cette base. Lancer `npm run db:seed` dans `backend/`. |
 
+## API
+
+Toutes les routes commencent par `/api`. Une erreur renvoie toujours `{ "error": "message lisible" }`.
+Il faut un token (`Authorization: Bearer <token>`) partout, sauf pour `/health`, `/auth/register` et `/auth/login`.
+
+### Authentification
+
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| POST | `/auth/register` | public | Inscription (le rôle est toujours `user`) |
+| POST | `/auth/login` | public | Connexion, renvoie `{ token, user }` |
+| GET | `/auth/me` | connecté | Utilisateur connecté |
+| POST | `/auth/logout` | connecté | Déconnexion |
+
+### Recettes
+
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| GET | `/recipes?scope=mine\|public\|all` | connecté (`all` : admin) | Mes recettes, recettes publiques, ou toutes |
+| GET | `/recipes/:id` | propriétaire, recette publique ou admin | Détail avec les ingrédients |
+| POST | `/recipes` | connecté | Créer une recette |
+| PUT | `/recipes/:id` | propriétaire | Modifier une recette et ses ingrédients |
+| PATCH | `/recipes/:id/visibility` | propriétaire ou admin | Rendre publique ou privée |
+| DELETE | `/recipes/:id` | propriétaire ou admin | Supprimer |
+
+### Ingrédients
+
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| GET | `/ingredients?search=&page=&limit=` | connecté | Catalogue paginé : `{ data, page, limit, total }` |
+| POST | `/ingredients` | connecté | Ajouter (409 si le nom existe déjà) |
+| DELETE | `/ingredients/:id` | créateur ou admin | Supprimer (409 s'il est utilisé dans une recette ou une liste) |
+
+### Listes de courses
+
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| GET | `/lists` | connecté | Mes listes |
+| GET | `/lists/:id` | propriétaire | Détail avec les articles |
+| POST | `/lists` | connecté | Créer une liste |
+| DELETE | `/lists/:id` | propriétaire | Supprimer |
+| POST | `/lists/:id/items` | propriétaire | Ajouter un article (409 s'il y est déjà) |
+| PATCH | `/lists/:id/items/:itemId` | propriétaire | Cocher ou décocher |
+| DELETE | `/lists/:id/items/:itemId` | propriétaire | Retirer un article |
+
+### Administration (admin uniquement)
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/admin/users` | Liste des utilisateurs (sans mot de passe) |
+| PATCH | `/admin/users/:id/role` | Changer le rôle (`user` ou `admin`), pas le sien |
+| DELETE | `/admin/users/:id` | Supprimer un compte, pas le sien |
+| GET | `/admin/stats` | Compteurs (utilisateurs, recettes, ingrédients, listes) et activité |
+
+Codes : 200, 201 créé, 204 supprimé, 400 données invalides, 401 non connecté, 403 interdit, 404 introuvable, 409 conflit, 413 corps trop gros, 429 trop d'essais.
+La ressource privée d'un autre utilisateur renvoie **404** et pas 403, pour ne pas révéler qu'elle existe.
+
 ## Sécurité
 
 | Risque | Protection |
@@ -125,7 +182,7 @@ La base est un simple fichier, `backend/database.sqlite`, créé automatiquement
 | Données invalides ou énormes | Validation zod sur chaque route (400), corps limité à 100 ko (413). |
 | Appels depuis un autre site | CORS limité à l'adresse du frontend ; en-têtes de sécurité avec helmet. |
 
-Tests : `backend/tests/tests-securite-joe.mjs` (voir `TESTS.md`).
+Tests : `backend/tests/tests-securite-joe.mjs` et les scripts de tests croisés dans `backend/tests/` (voir `TESTS.md`).
 
 ## Structure du projet
 
