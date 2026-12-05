@@ -239,3 +239,6 @@ Chacun a travaillé sur le backend **et** le frontend de ses fonctionnalités. T
 | Mathis | [mathisdebarros1-sys](https://github.com/yabasjoe17/Projet-DevWeb-/commits/main?author=mathisdebarros1-sys) | base de données (schéma, connexion, seed), API listes de courses | socle React (Vite, routing, client API, Navbar), composant générique DataTable, pages listes | [#4](https://github.com/yabasjoe17/Projet-DevWeb-/pull/4), [#5](https://github.com/yabasjoe17/Projet-DevWeb-/pull/5), [#8](https://github.com/yabasjoe17/Projet-DevWeb-/pull/8), [#9](https://github.com/yabasjoe17/Projet-DevWeb-/pull/9), [#12](https://github.com/yabasjoe17/Projet-DevWeb-/pull/12), [#18](https://github.com/yabasjoe17/Projet-DevWeb-/pull/18), [#19](https://github.com/yabasjoe17/Projet-DevWeb-/pull/19) |
 
 Tests croisés (voir [TESTS.md](TESTS.md)) : Joe a testé le code de Mathis, William celui de Joe, Mathis celui de William.
+
+## Utilisation de l'IA
+Nous avons eu recours à l'assistant IA Claude pour des tests et de l'aide à la programmation. C'est pour cela qu'il apparaît dans les contributeurs du dépôt.
