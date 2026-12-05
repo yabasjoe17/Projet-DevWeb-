@@ -41,7 +41,7 @@ Résultat : **OK** ou **KO** avec la date. Un KO = une issue GitHub assignée à
 | T22 | Joe (admin) supprime son propre compte | 400 | Mathis | **OK** 04/12 (2/2) |
 | T23 | Supprimer un ingrédient utilisé dans une recette | 409 avec un message lisible | Mathis | **OK** 04/12 (1/1) |
 | T24 | Deux navigateurs, William et Mathis en même temps, chacun crée une liste et une recette | Aucune fuite de l'un vers l'autre | Joe | **OK** 04/12 |
-| T25 | Parcours complet dans l'interface en user (inscription → recette → liste), puis en admin | Aucune erreur console, aucune page blanche | Les trois | |
+| T25 | Parcours complet dans l'interface en user (inscription → recette → liste), puis en admin | Aucune erreur console, aucune page blanche | Les trois | William (utilisateur : inscription, recette avec 2 ingrédients, liste avec articles cochés) : **OK** 05/12 |
 | T26 | Mathis appelle `PATCH /api/recipes/<recette publique de William>/visibility` ; puis Joe (admin) fait la même chose | Mathis : 404, recette toujours publique ; Joe (admin) : 200, recette devenue privée | William | **OK** 05/12 (2/2) |
 
 ## Détail des tests de Joe (API des listes, 04/12)
