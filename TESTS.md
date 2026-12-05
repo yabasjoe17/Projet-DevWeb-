@@ -211,4 +211,4 @@ Cloner le dépôt dans un dossier vide d'un autre ordinateur, suivre le README �
 
 | Date | Ordinateur | Résultat | Problèmes trouvés |
 |---|---|---|---|
-| | | | |
+| 05/12 | PC portable Windows 11 (PowerShell 5.1), jamais utilisé pour le projet | OK : clone, `db:seed`, backend et frontend lancés ; connexion avec `joe@test.com` et `william@test.com`, recettes, création de recette, listes et page Admin vérifiées | 1. Git n'était pas installé (`winget` non plus) : installé depuis git-scm.com, puis PowerShell rouvert. 2. Le dossier Bureau n'existait pas (il était dans OneDrive) : projet cloné dans le dossier utilisateur. 3. `npm install` refusé (« l'exécution de scripts est désactivée sur ce système ») : `npm.cmd` utilisé à la place de `npm`. Node v25.9.0 déjà présent, aucun autre souci. Les solutions sont ajoutées au README. |
