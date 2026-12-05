@@ -14,29 +14,44 @@ Projet de groupe ESILV (React + Node.js) — Joe, William et Mathis.
 
 ## Prérequis
 
-- Node.js 22.5 ou plus récent : la base utilise le module SQLite intégré à Node (`node:sqlite`)
+- [Node.js](https://nodejs.org) 22.5 ou plus récent : la base utilise le module SQLite intégré à Node (`node:sqlite`). Vérifier avec `node -v`.
+- [Git](https://git-scm.com), pour récupérer le projet.
 
 ## Installation
+
+### 0. Récupérer le projet
+
+```bash
+git clone https://github.com/yabasjoe17/Projet-DevWeb-.git
+cd Projet-DevWeb-
+```
 
 ### 1. Backend (API Express, port 3001)
 
 ```bash
 cd backend
 npm install
-cp .env.example .env     # puis remplacer JWT_SECRET par une longue valeur aléatoire (obligatoire, voir plus bas)
-npm run db:seed          # crée les tables et ajoute les données de démo
-npm run dev
+cp .env.example .env
 ```
 
-Pour générer une valeur de `JWT_SECRET` :
+Ouvrir `backend/.env` et remplacer la valeur de `JWT_SECRET` par une longue valeur aléatoire. **C'est obligatoire** : avec la valeur de l'exemple, le serveur refuse de démarrer (« JWT_SECRET trop faible »). Pour générer une valeur, la copier et la coller après `JWT_SECRET=` :
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
+Puis :
+
+```bash
+npm run db:seed          # crée les tables et ajoute les données de démo
+npm run dev              # « API démarrée sur http://localhost:3001 »
+```
+
+Pendant `npm install`, des avertissements `npm audit` peuvent s'afficher : ils sont sans conséquence pour faire tourner le projet.
+
 ### 2. Frontend (React + Vite, port 5173)
 
-Dans un autre terminal :
+Dans un autre terminal, depuis le dossier `Projet-DevWeb-` (laisser le backend tourner dans le premier) :
 
 ```bash
 cd frontend
@@ -45,7 +60,7 @@ cp .env.example .env
 npm run dev
 ```
 
-L'application est alors sur http://localhost:5173.
+L'application est alors sur http://localhost:5173. Se connecter avec un des [comptes de démo](#comptes-de-démo).
 
 > Sous Windows, `cp` marche dans PowerShell et Git Bash. Dans l'invite de commandes (cmd), utiliser `copy .env.example .env`.
 
@@ -98,6 +113,8 @@ La base est un simple fichier, `backend/database.sqlite`, créé automatiquement
 
 | Symptôme | Cause et solution |
 |---|---|
+| `git` n'est pas reconnu comme nom d'applet de commande | Git n'est pas installé. Le télécharger sur [git-scm.com](https://git-scm.com), garder les options par défaut, puis **fermer et rouvrir** le terminal. Sans Git, on peut aussi prendre le projet avec **Code > Download ZIP** sur GitHub (le dossier s'appelle alors `Projet-DevWeb--main`). |
+| `npm : Impossible de charger le fichier ... npm.ps1, car l'exécution de scripts est désactivée sur ce système` | Réglage par défaut de PowerShell sous Windows. Taper `npm.cmd` au lieu de `npm` (`npm.cmd install`, `npm.cmd run dev`...), ou utiliser l'invite de commandes (cmd) ou Git Bash. |
 | `Erreur : JWT_SECRET manquant dans le fichier .env` | Le fichier `backend/.env` n'existe pas ou n'a pas de `JWT_SECRET`. Refaire `cp .env.example .env` dans `backend/`. |
 | `Erreur : JWT_SECRET trop faible` | `JWT_SECRET` fait moins de 32 caractères ou vaut encore `remplacer_par_...`. Générer une valeur avec la commande donnée dans l'installation. |
 | `Cannot find package 'express-rate-limit'` ou `'@fontsource-variable/plus-jakarta-sans'` après un `git pull` | De nouvelles dépendances ont été ajoutées. Relancer `npm install` dans `backend/` et dans `frontend/`. |
@@ -187,7 +204,7 @@ Tests : `backend/tests/tests-securite-joe.mjs` et les scripts de tests croisés 
 ## Structure du projet
 
 ```
-Recette-APP/
+Projet-DevWeb-/
 ├── backend/                     API REST (Node.js + Express)
 │   ├── server.js                démarrage du serveur (port 3001)
 │   ├── src/
@@ -217,8 +234,8 @@ Chacun a travaillé sur le backend **et** le frontend de ses fonctionnalités. T
 
 | Membre | GitHub | Backend | Frontend | Pull requests |
 |---|---|---|---|---|
-| Joe | [yabasjoe17](https://github.com/yabasjoe17/Recette-APP/commits/main?author=yabasjoe17) | serveur Express, middlewares, authentification JWT, API recettes | pages connexion / inscription, recettes (liste, détail, formulaire), style shadcn/ui | [#1](https://github.com/yabasjoe17/Recette-APP/pull/1), [#2](https://github.com/yabasjoe17/Recette-APP/pull/2), [#7](https://github.com/yabasjoe17/Recette-APP/pull/7), [#13](https://github.com/yabasjoe17/Recette-APP/pull/13), [#16](https://github.com/yabasjoe17/Recette-APP/pull/16), [#17](https://github.com/yabasjoe17/Recette-APP/pull/17), [#20](https://github.com/yabasjoe17/Recette-APP/pull/20) |
-| William | [Zarak-coder](https://github.com/yabasjoe17/Recette-APP/commits/main?author=Zarak-coder) | API ingrédients, API admin | page ingrédients, page admin, ConfirmModal | [#6](https://github.com/yabasjoe17/Recette-APP/pull/6), [#10](https://github.com/yabasjoe17/Recette-APP/pull/10), [#11](https://github.com/yabasjoe17/Recette-APP/pull/11), [#14](https://github.com/yabasjoe17/Recette-APP/pull/14), [#15](https://github.com/yabasjoe17/Recette-APP/pull/15) |
-| Mathis | [mathisdebarros1-sys](https://github.com/yabasjoe17/Recette-APP/commits/main?author=mathisdebarros1-sys) | base de données (schéma, connexion, seed), API listes de courses | socle React (Vite, routing, client API, Navbar), composant générique DataTable, pages listes | [#4](https://github.com/yabasjoe17/Recette-APP/pull/4), [#5](https://github.com/yabasjoe17/Recette-APP/pull/5), [#8](https://github.com/yabasjoe17/Recette-APP/pull/8), [#9](https://github.com/yabasjoe17/Recette-APP/pull/9), [#12](https://github.com/yabasjoe17/Recette-APP/pull/12), [#18](https://github.com/yabasjoe17/Recette-APP/pull/18), [#19](https://github.com/yabasjoe17/Recette-APP/pull/19) |
+| Joe | [yabasjoe17](https://github.com/yabasjoe17/Projet-DevWeb-/commits/main?author=yabasjoe17) | serveur Express, middlewares, authentification JWT, API recettes | pages connexion / inscription, recettes (liste, détail, formulaire), style shadcn/ui | [#1](https://github.com/yabasjoe17/Projet-DevWeb-/pull/1), [#2](https://github.com/yabasjoe17/Projet-DevWeb-/pull/2), [#7](https://github.com/yabasjoe17/Projet-DevWeb-/pull/7), [#13](https://github.com/yabasjoe17/Projet-DevWeb-/pull/13), [#16](https://github.com/yabasjoe17/Projet-DevWeb-/pull/16), [#17](https://github.com/yabasjoe17/Projet-DevWeb-/pull/17), [#20](https://github.com/yabasjoe17/Projet-DevWeb-/pull/20) |
+| William | [Zarak-coder](https://github.com/yabasjoe17/Projet-DevWeb-/commits/main?author=Zarak-coder) | API ingrédients, API admin | page ingrédients, page admin, ConfirmModal | [#6](https://github.com/yabasjoe17/Projet-DevWeb-/pull/6), [#10](https://github.com/yabasjoe17/Projet-DevWeb-/pull/10), [#11](https://github.com/yabasjoe17/Projet-DevWeb-/pull/11), [#14](https://github.com/yabasjoe17/Projet-DevWeb-/pull/14), [#15](https://github.com/yabasjoe17/Projet-DevWeb-/pull/15) |
+| Mathis | [mathisdebarros1-sys](https://github.com/yabasjoe17/Projet-DevWeb-/commits/main?author=mathisdebarros1-sys) | base de données (schéma, connexion, seed), API listes de courses | socle React (Vite, routing, client API, Navbar), composant générique DataTable, pages listes | [#4](https://github.com/yabasjoe17/Projet-DevWeb-/pull/4), [#5](https://github.com/yabasjoe17/Projet-DevWeb-/pull/5), [#8](https://github.com/yabasjoe17/Projet-DevWeb-/pull/8), [#9](https://github.com/yabasjoe17/Projet-DevWeb-/pull/9), [#12](https://github.com/yabasjoe17/Projet-DevWeb-/pull/12), [#18](https://github.com/yabasjoe17/Projet-DevWeb-/pull/18), [#19](https://github.com/yabasjoe17/Projet-DevWeb-/pull/19) |
 
 Tests croisés (voir [TESTS.md](TESTS.md)) : Joe a testé le code de Mathis, William celui de Joe, Mathis celui de William.
